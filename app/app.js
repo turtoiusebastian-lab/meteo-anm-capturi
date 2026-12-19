@@ -107,20 +107,69 @@ function deschide(src, nume, zi, fisier) {
 document.getElementById('viz-inchide').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
-// Instalare ca aplicație (Chrome/Edge pe calculator, Chrome pe Android)
+// Instalare ca aplicație.
+// Chrome/Edge oferă instalarea direct (evenimentul beforeinstallprompt). Când nu o oferă
+// (alt browser, iPhone, aplicație deja instalată), arătăm pașii de urmat.
 let promptInstalare = null;
 const butonInstalare = document.getElementById('instaleaza');
+const ruleazaCaAplicatie = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (ruleazaCaAplicatie) butonInstalare.hidden = true;
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   promptInstalare = e;
-  butonInstalare.hidden = false;
 });
-butonInstalare.addEventListener('click', async () => {
-  if (!promptInstalare) return;
-  promptInstalare.prompt();
-  await promptInstalare.userChoice;
+window.addEventListener('appinstalled', () => {
   promptInstalare = null;
   butonInstalare.hidden = true;
+});
+
+function pasiInstalare() {
+  const ua = navigator.userAgent;
+  const iphone = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  const edge = /Edg\//.test(ua);
+  const samsung = /SamsungBrowser/.test(ua);
+  const firefox = /Firefox\//.test(ua);
+  if (iphone) return `<ol>
+    <li>Deschide pagina în <b>Safari</b>.</li>
+    <li>Apasă butonul <b>Partajează</b> (pătratul cu săgeata în sus).</li>
+    <li>Alege <b>Adaugă pe ecranul principal</b>, apoi <b>Adaugă</b>.</li></ol>`;
+  if (android && samsung) return `<ol>
+    <li>Apasă meniul <b>☰</b> din colțul de jos.</li>
+    <li>Alege <b>Adăugare pagină la</b> → <b>Ecran Acasă</b>.</li></ol>`;
+  if (android && firefox) return `<ol>
+    <li>Apasă meniul <b>⋮</b>.</li>
+    <li>Alege <b>Instalează</b> sau <b>Adaugă pe ecranul principal</b>.</li></ol>`;
+  if (android) return `<ol>
+    <li>Deschide pagina în <b>Chrome</b>.</li>
+    <li>Apasă meniul <b>⋮</b> din dreapta sus.</li>
+    <li>Alege <b>Instalează aplicația</b> sau <b>Adaugă pe ecranul de pornire</b>, apoi <b>Instalează</b>.</li></ol>`;
+  if (edge) return `<ol>
+    <li>Apasă meniul <b>…</b> din dreapta sus.</li>
+    <li>Alege <b>Aplicații</b> → <b>Instalează acest site ca aplicație</b>.</li>
+    <li>Confirmă cu <b>Instalare</b>.</li></ol>`;
+  if (firefox) return `<p>Firefox pe calculator nu poate instala aplicații. Deschide adresa în <b>Chrome</b> sau <b>Edge</b> și apasă din nou <b>Instalează aplicația</b>.</p>`;
+  return `<ol>
+    <li>Apasă iconița de instalare din dreapta barei de adrese (un monitor cu o săgeată), <b>sau</b></li>
+    <li>apasă meniul <b>⋮</b> din dreapta sus → <b>Transmite, salvează și trimite</b> → <b>Instalează pagina ca aplicație</b>.</li>
+    <li>Confirmă cu <b>Instalează</b>.</li></ol>`;
+}
+
+const ajutor = document.getElementById('ajutor-instalare');
+document.getElementById('ajutor-inchide').addEventListener('click', () => ajutor.close());
+
+butonInstalare.addEventListener('click', async () => {
+  if (promptInstalare) {
+    const p = promptInstalare;
+    promptInstalare = null;
+    p.prompt();
+    const { outcome } = await p.userChoice;
+    if (outcome === 'accepted') butonInstalare.hidden = true;
+    return;
+  }
+  document.getElementById('ajutor-text').innerHTML = pasiInstalare();
+  ajutor.showModal();
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
