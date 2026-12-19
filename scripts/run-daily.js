@@ -27,8 +27,15 @@ function acumBucuresti() {
   return { an: v.year, luna: v.month, zi: v.day, ora: +v.hour, minut: +v.minute, secunda: +v.second };
 }
 
-function capturiComplete(folder) {
-  return STATII.every((s) => fs.existsSync(path.join(folder, `${s.fisier}.png`)));
+// Ziua e gata doar dacă are toate pozele și ele arată datele de azi de la ora 04:00 încoace
+// (o rulare manuală făcută noaptea nu trebuie să împiedice pozele de la 05:00).
+function capturiComplete(folder, ziAnm) {
+  if (!STATII.every((s) => fs.existsSync(path.join(folder, `${s.fisier}.png`)))) return false;
+  try {
+    const info = JSON.parse(fs.readFileSync(path.join(folder, 'info.json'), 'utf8'));
+    return info.statii.length === STATII.length &&
+      info.statii.every((r) => r.data === ziAnm && parseInt(r.ora, 10) >= ORA_DATE_ASTEPTATA);
+  } catch (e) { return false; }
 }
 
 async function main() {
@@ -40,7 +47,7 @@ async function main() {
   const ziAnm = `${t.zi}-${t.luna}-${t.an}`;
   const folderZi = path.join(capturi, zi);
 
-  if (capturiComplete(folderZi) && !process.env.FORTEAZA) {
+  if (capturiComplete(folderZi, ziAnm) && !process.env.FORTEAZA) {
     console.log(`Capturile pentru ${zi} există deja. Nu fac nimic.`);
     return;
   }
