@@ -31,6 +31,8 @@ jobs:
   capturi:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    outputs:
+      pages: ${{ steps.artefact.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v6
 
@@ -86,16 +88,21 @@ jobs:
           [ -f _site/capturi/index.json ] || echo '{"zile":[]}' > _site/capturi/index.json
           touch _site/.nojekyll
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      # Dacă GitHub Pages nu e pornit, pașii de mai jos sunt săriți fără eroare;
+      # pozele rămân oricum salvate pe ramura "capturi".
+      - id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+      - id: artefact
+        if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
   publica:
     needs: capturi
+    if: needs.capturi.outputs.pages == 'true'
     runs-on: ubuntu-latest
-    # Dacă GitHub Pages nu e pornit, pozele rămân salvate pe ramura "capturi".
-    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
