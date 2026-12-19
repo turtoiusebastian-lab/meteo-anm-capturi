@@ -1,0 +1,102 @@
+// Rularea zilnică: așteaptă ora 05:00 (ora României), face capturile,
+// verifică să fie datele de azi, apoi actualizează arhiva.
+//
+// Rulare: node scripts/run-daily.js <folderArhiva>
+// Variabile opționale:
+//   FORTEAZA=1        face capturile acum, chiar dacă există deja pentru azi
+//   FARA_ASTEPTARE=1  nu mai așteaptă ora 05:00
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const { STATII, captureazaToate } = require('./capture');
+const { construiesteIndex } = require('./build-index');
+
+const ORA_PORNIRE = 5;          // 05:00 ora României
+const ORA_DATE_ASTEPTATA = 4;   // la 05:00, ANM afișează datele de la 04:00
+const MAX_ASTEPTARE_DATE_MIN = 45;
+const PAUZA_REINCERCARE_MIN = 5;
+
+const somn = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function acumBucuresti() {
+  const parti = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date());
+  const v = Object.fromEntries(parti.map((p) => [p.type, p.value]));
+  return { an: v.year, luna: v.month, zi: v.day, ora: +v.hour, minut: +v.minute, secunda: +v.second };
+}
+
+function capturiComplete(folder) {
+  return STATII.every((s) => fs.existsSync(path.join(folder, `${s.fisier}.png`)));
+}
+
+async function main() {
+  const arhiva = path.resolve(process.argv[2] || 'arhiva');
+  const capturi = path.join(arhiva, 'capturi');
+
+  let t = acumBucuresti();
+  const zi = `${t.an}-${t.luna}-${t.zi}`;
+  const ziAnm = `${t.zi}-${t.luna}-${t.an}`;
+  const folderZi = path.join(capturi, zi);
+
+  if (capturiComplete(folderZi) && !process.env.FORTEAZA) {
+    console.log(`Capturile pentru ${zi} există deja. Nu fac nimic.`);
+    return;
+  }
+
+  // GitHub pornește robotul de două ori (iarna și vara ora UTC diferă față de ora
+  // României). Dacă e prea devreme, ieșim imediat și lăsăm a doua pornire să lucreze,
+  // ca să nu consumăm minute de rulare așteptând.
+  if (!process.env.FARA_ASTEPTARE && (t.ora < ORA_PORNIRE - 1 || (t.ora === ORA_PORNIRE - 1 && t.minut < 30))) {
+    console.log(`Este ${t.ora}:${String(t.minut).padStart(2, '0')} ora României, prea devreme. Las pornirea următoare să facă pozele.`);
+    return;
+  }
+
+  if (!process.env.FARA_ASTEPTARE) {
+    const secundePana = ((ORA_PORNIRE - t.ora) * 3600) - t.minut * 60 - t.secunda;
+    if (secundePana > 0) {
+      console.log(`Aștept ${Math.ceil(secundePana / 60)} minute, până la 05:00 ora României...`);
+      await somn(secundePana * 1000);
+    }
+  }
+
+  // Facem capturile într-un folder temporar și le mutăm doar dacă au reușit toate.
+  const temp = path.join(arhiva, '.temp-' + zi);
+  const inceput = Date.now();
+  let rezultate;
+  for (;;) {
+    fs.rmSync(temp, { recursive: true, force: true });
+    rezultate = await captureazaToate(temp);
+    const actuale = rezultate.every((r) => r.data === ziAnm && parseInt(r.ora, 10) >= ORA_DATE_ASTEPTATA);
+    if (actuale || process.env.FARA_ASTEPTARE) break;
+    const minute = (Date.now() - inceput) / 60000;
+    if (minute + PAUZA_REINCERCARE_MIN > MAX_ASTEPTARE_DATE_MIN) {
+      console.warn('ANM încă nu a publicat datele de la 04:00. Păstrez ce este afișat acum.');
+      break;
+    }
+    console.log(`ANM arată încă ${rezultate[0].data} ora ${rezultate[0].ora}. Reîncerc în ${PAUZA_REINCERCARE_MIN} minute...`);
+    await somn(PAUZA_REINCERCARE_MIN * 60000);
+  }
+
+  t = acumBucuresti();
+  const info = {
+    zi,
+    facutLa: `${t.an}-${t.luna}-${t.zi} ${String(t.ora).padStart(2, '0')}:${String(t.minut).padStart(2, '0')}`,
+    statii: rezultate,
+  };
+  fs.writeFileSync(path.join(temp, 'info.json'), JSON.stringify(info, null, 2));
+
+  // Arhivă ZIP cu toate cele 4 poze, pentru descărcare dintr-un singur click.
+  const fisiere = rezultate.map((r) => r.fisier);
+  execFileSync('zip', ['-q', '-j', path.join(temp, `ANM_${zi}.zip`), ...fisiere.map((f) => path.join(temp, f))]);
+
+  fs.rmSync(folderZi, { recursive: true, force: true });
+  fs.mkdirSync(capturi, { recursive: true });
+  fs.renameSync(temp, folderZi);
+  console.log(`Gata: ${folderZi}`);
+
+  construiesteIndex(arhiva);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

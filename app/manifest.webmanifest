@@ -1,0 +1,16 @@
+{
+  "name": "Meteo ANM – capturi zilnice",
+  "short_name": "Meteo ANM",
+  "description": "Capturi zilnice la 05:00 ale situației meteo ANM pentru Alexandria, Roșiorii de Vede, Videle și Turnu Măgurele.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef3f8",
+  "theme_color": "#0b4f8a",
+  "lang": "ro",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

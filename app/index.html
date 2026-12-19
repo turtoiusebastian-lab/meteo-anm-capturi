@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meteo ANM – capturi zilnice</title>
+  <meta name="theme-color" content="#0b4f8a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="antet">
+    <div class="antet-interior">
+      <img src="icons/icon.svg" alt="" class="logo">
+      <div>
+        <h1>Meteo ANM</h1>
+        <p class="sub">Capturi zilnice la 05:00 · Alexandria, Roșiorii de Vede, Videle, Turnu Măgurele</p>
+      </div>
+      <button id="instaleaza" class="btn btn-alb" hidden>Instalează aplicația</button>
+    </div>
+  </header>
+
+  <main id="continut">
+    <p class="stare" id="stare">Se încarcă...</p>
+  </main>
+
+  <dialog id="vizualizare">
+    <div class="viz-bara">
+      <span id="viz-titlu"></span>
+      <span class="viz-actiuni">
+        <a id="viz-descarca" class="btn" download>Descarcă</a>
+        <button class="btn btn-gri" id="viz-inchide" aria-label="Închide">Închide</button>
+      </span>
+    </div>
+    <img id="viz-img" alt="">
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

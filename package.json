@@ -1,0 +1,14 @@
+{
+  "name": "meteo-anm-capturi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capturi zilnice (05:00) ale situației meteo ANM pentru Alexandria, Roșiorii de Vede, Videle și Turnu Măgurele",
+  "scripts": {
+    "capturi": "node scripts/run-daily.js arhiva",
+    "test-capturi": "FARA_ASTEPTARE=1 FORTEAZA=1 node scripts/run-daily.js arhiva",
+    "index": "node scripts/build-index.js arhiva"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}
