@@ -26,6 +26,21 @@ Aplicația se instalează pe calculator (Windows/Mac, din Chrome sau Edge) și p
 
 Pozele se păstrează pe ramura `capturi`, rescrisă la fiecare rulare, ca proiectul să nu crească la nesfârșit.
 
+## Aplicațiile Android și Windows
+
+Ultimele versiuni se descarcă de aici:
+
+- Android: https://github.com/turtoiusebastian-lab/meteo-anm-capturi/releases/latest/download/MeteoANM.apk
+- Windows: https://github.com/turtoiusebastian-lab/meteo-anm-capturi/releases/latest/download/MeteoANM-Setup.exe
+
+Le construiește automat workflow-ul `.github/workflows/aplicatii.yml` (din `android/` și `desktop/`).
+Ambele aplicații deschid lista de capturi, așa că pozele noi apar fără să reinstalezi nimic.
+Pozele descărcate ajung în **Descărcări/Meteo ANM**, pe telefon și pe calculator.
+
+Cheia de semnare Android se generează la fiecare construire. Dacă vreodată instalezi un APK mai nou,
+dezinstalează întâi versiunea veche. Ca să poți actualiza direct, pune o cheie fixă în secretele
+depozitului `ANDROID_KEYSTORE_B64` și `ANDROID_KEYSTORE_PASSWORD` (alias `meteoanm`).
+
 ## Configurare (o singură dată)
 
 1. Pune proiectul pe GitHub. Aplicația se publică prin GitHub Pages: gratuit, merge doar dacă depozitul
