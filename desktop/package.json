@@ -1,0 +1,37 @@
+{
+  "name": "meteo-anm",
+  "productName": "Meteo ANM",
+  "version": "1.0.0",
+  "description": "Capturi zilnice ale situației meteo ANM",
+  "main": "main.js",
+  "author": "Meteo ANM",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ro.meteoanm.capturi",
+    "productName": "Meteo ANM",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "fara-internet.html", "build/icon.png"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "artifactName": "MeteoANM-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Meteo ANM",
+      "runAfterFinish": true
+    }
+  }
+}

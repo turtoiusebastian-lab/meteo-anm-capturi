@@ -1,0 +1,103 @@
+name: Aplicații Android și Windows
+
+# Construiește aplicația Android (APK) și programul de instalare pentru Windows,
+# apoi le pune la descărcare în secțiunea "Releases" a depozitului.
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'desktop/**', '.github/workflows/aplicatii.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aplicatii
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Pregătește cheia de semnare
+        env:
+          CHEIE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          CHEIE_PAROLA_SECRET: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          # Dacă depozitul are o cheie salvată (secretele ANDROID_KEYSTORE_*), o folosim,
+          # ca versiunile noi să se instaleze peste cele vechi. Altfel generăm una nouă.
+          if [ -n "$CHEIE_B64" ] && [ -n "$CHEIE_PAROLA_SECRET" ]; then
+            echo "$CHEIE_B64" | base64 -d > "$RUNNER_TEMP/cheie.jks"
+            echo "CHEIE_PAROLA=$CHEIE_PAROLA_SECRET" >> "$GITHUB_ENV"
+          else
+            PAROLA=$(openssl rand -hex 16)
+            echo "::add-mask::$PAROLA"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/cheie.jks" -alias meteoanm -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$PAROLA" -keypass "$PAROLA" -dname "CN=Meteo ANM" >/dev/null 2>&1
+            echo "CHEIE_PAROLA=$PAROLA" >> "$GITHUB_ENV"
+          fi
+          echo "CHEIE_FISIER=$RUNNER_TEMP/cheie.jks" >> "$GITHUB_ENV"
+          echo "CHEIE_ALIAS=meteoanm" >> "$GITHUB_ENV"
+
+      - name: Construiește APK
+        working-directory: android
+        env:
+          NUMAR_VERSIUNE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MeteoANM.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: MeteoANM.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Construiește programul de instalare
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+          npx electron-builder --win --publish never
+          cp dist/MeteoANM-Setup.exe "$GITHUB_WORKSPACE/MeteoANM-Setup.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: MeteoANM-Setup.exe
+
+  publica:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - name: Pune aplicațiile la descărcare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="aplicatii-v1.0.${{ github.run_number }}"
+          gh release create "$TAG" MeteoANM.apk MeteoANM-Setup.exe \
+            --repo "${{ github.repository }}" \
+            --title "Meteo ANM 1.0.${{ github.run_number }}" \
+            --notes "Aplicația Meteo ANM. Android: descarcă MeteoANM.apk și instalează-l. Windows: descarcă MeteoANM-Setup.exe și rulează-l." \
+            --latest

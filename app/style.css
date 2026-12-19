@@ -91,3 +91,5 @@ dialog.ajutor::backdrop { background: rgba(0, 0, 0, .5); }
 dialog.ajutor h2 { margin: 0 0 12px; font-size: 1.15rem; }
 dialog.ajutor ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.55; }
 dialog.ajutor .nota { color: var(--gri); font-size: .86rem; margin: 0 0 16px; }
+.btn-mare { display: block; text-align: center; padding: 12px 16px; font-size: 1rem; margin-bottom: 8px; }
+dialog.ajutor hr { border: 0; border-top: 1px solid #e1e8ef; margin: 14px 0; }

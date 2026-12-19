@@ -107,68 +107,49 @@ function deschide(src, nume, zi, fisier) {
 document.getElementById('viz-inchide').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
-// Instalare ca aplicație.
-// Chrome/Edge oferă instalarea direct (evenimentul beforeinstallprompt). Când nu o oferă
-// (alt browser, iPhone, aplicație deja instalată), arătăm pașii de urmat.
-let promptInstalare = null;
-const butonInstalare = document.getElementById('instaleaza');
-const ruleazaCaAplicatie = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-if (ruleazaCaAplicatie) butonInstalare.hidden = true;
+// Aplicațiile de sine stătătoare (Android și Windows) deschid această pagină în interiorul lor.
+const UA = navigator.userAgent;
+const inAplicatieAndroid = /MeteoANM-Android/.test(UA) && window.AplicatieAndroid;
+const inAplicatieDesktop = /MeteoANM-Desktop/.test(UA);
+const butonAplicatie = document.getElementById('instaleaza');
+const LINK_APK = 'https://github.com/turtoiusebastian-lab/meteo-anm-capturi/releases/latest/download/MeteoANM.apk';
+const LINK_WINDOWS = 'https://github.com/turtoiusebastian-lab/meteo-anm-capturi/releases/latest/download/MeteoANM-Setup.exe';
 
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  promptInstalare = e;
-});
-window.addEventListener('appinstalled', () => {
-  promptInstalare = null;
-  butonInstalare.hidden = true;
-});
+if (inAplicatieAndroid || inAplicatieDesktop) butonAplicatie.hidden = true;
 
-function pasiInstalare() {
-  const ua = navigator.userAgent;
-  const iphone = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /Android/.test(ua);
-  const edge = /Edg\//.test(ua);
-  const samsung = /SamsungBrowser/.test(ua);
-  const firefox = /Firefox\//.test(ua);
-  if (iphone) return `<ol>
-    <li>Deschide pagina în <b>Safari</b>.</li>
-    <li>Apasă butonul <b>Partajează</b> (pătratul cu săgeata în sus).</li>
-    <li>Alege <b>Adaugă pe ecranul principal</b>, apoi <b>Adaugă</b>.</li></ol>`;
-  if (android && samsung) return `<ol>
-    <li>Apasă meniul <b>☰</b> din colțul de jos.</li>
-    <li>Alege <b>Adăugare pagină la</b> → <b>Ecran Acasă</b>.</li></ol>`;
-  if (android && firefox) return `<ol>
-    <li>Apasă meniul <b>⋮</b>.</li>
-    <li>Alege <b>Instalează</b> sau <b>Adaugă pe ecranul principal</b>.</li></ol>`;
-  if (android) return `<ol>
-    <li>Deschide pagina în <b>Chrome</b>.</li>
-    <li>Apasă meniul <b>⋮</b> din dreapta sus.</li>
-    <li>Alege <b>Instalează aplicația</b> sau <b>Adaugă pe ecranul de pornire</b>, apoi <b>Instalează</b>.</li></ol>`;
-  if (edge) return `<ol>
-    <li>Apasă meniul <b>…</b> din dreapta sus.</li>
-    <li>Alege <b>Aplicații</b> → <b>Instalează acest site ca aplicație</b>.</li>
-    <li>Confirmă cu <b>Instalare</b>.</li></ol>`;
-  if (firefox) return `<p>Firefox pe calculator nu poate instala aplicații. Deschide adresa în <b>Chrome</b> sau <b>Edge</b> și apasă din nou <b>Instalează aplicația</b>.</p>`;
-  return `<ol>
-    <li>Apasă iconița de instalare din dreapta barei de adrese (un monitor cu o săgeată), <b>sau</b></li>
-    <li>apasă meniul <b>⋮</b> din dreapta sus → <b>Transmite, salvează și trimite</b> → <b>Instalează pagina ca aplicație</b>.</li>
-    <li>Confirmă cu <b>Instalează</b>.</li></ol>`;
+// În aplicația Android, butoanele "Descarcă" salvează direct în telefon (Descărcări/Meteo ANM).
+if (inAplicatieAndroid) {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[download]');
+    if (!a) return;
+    e.preventDefault();
+    window.AplicatieAndroid.descarca(a.href, a.getAttribute('download') || '');
+  });
 }
 
+// Butonul "Înapoi" al telefonului închide întâi ferestrele deschise.
+window.inchideFereastra = () => {
+  for (const d of document.querySelectorAll('dialog[open]')) { d.close(); return true; }
+  return false;
+};
+
+// În browser: butonul duce la descărcarea aplicației potrivite.
 const ajutor = document.getElementById('ajutor-instalare');
 document.getElementById('ajutor-inchide').addEventListener('click', () => ajutor.close());
-
-butonInstalare.addEventListener('click', async () => {
-  if (promptInstalare) {
-    const p = promptInstalare;
-    promptInstalare = null;
-    p.prompt();
-    const { outcome } = await p.userChoice;
-    if (outcome === 'accepted') butonInstalare.hidden = true;
-    return;
-  }
-  document.getElementById('ajutor-text').innerHTML = pasiInstalare();
+butonAplicatie.addEventListener('click', () => {
+  const android = /Android/.test(UA);
+  const iphone = /iPhone|iPad|iPod/.test(UA);
+  const linkAndroid = `<a class="btn btn-mare" href="${LINK_APK}">Descarcă pentru Android (APK)</a>
+    <p class="nota">După descărcare, deschide fișierul <b>MeteoANM.apk</b> și apasă <b>Instalează</b>.
+    Telefonul poate cere o singură dată să permiți instalarea din această sursă (nu e din Magazin Play): apasă <b>Setări</b> → activează <b>Permite</b> → înapoi → <b>Instalează</b>.</p>`;
+  const linkWindows = `<a class="btn btn-mare" href="${LINK_WINDOWS}">Descarcă pentru Windows</a>
+    <p class="nota">Deschide <b>MeteoANM-Setup.exe</b>. Dacă Windows arată „Windows a protejat computerul”,
+    apasă <b>Mai multe informații</b> → <b>Rulează oricum</b>. Aplicația apare pe desktop și în meniul Start.</p>`;
+  let html;
+  if (android) html = linkAndroid;
+  else if (iphone) html = '<p>Pentru iPhone nu există încă aplicație separată. Poți folosi pagina aceasta în Safari.</p>';
+  else html = linkWindows + '<hr>' + linkAndroid;
+  document.getElementById('ajutor-text').innerHTML = html;
   ajutor.showModal();
 });
 

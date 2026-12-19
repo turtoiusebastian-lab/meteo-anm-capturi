@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Versiunea aplicației: numărul rulării de pe GitHub, ca fiecare APK nou să fie mai nou.
+def numarVersiune = (System.getenv('NUMAR_VERSIUNE') ?: '1') as int
+
+android {
+    namespace 'ro.meteoanm.capturi'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'ro.meteoanm.capturi'
+        minSdk 24
+        targetSdk 34
+        versionCode numarVersiune
+        versionName "1.0.${numarVersiune}"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('CHEIE_FISIER') ?: 'cheie.jks')
+            storePassword System.getenv('CHEIE_PAROLA') ?: ''
+            keyAlias System.getenv('CHEIE_ALIAS') ?: 'meteoanm'
+            keyPassword System.getenv('CHEIE_PAROLA') ?: ''
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
