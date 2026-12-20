@@ -5,7 +5,7 @@ name: Aplicații Android și Windows
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'desktop/**', '.github/workflows/aplicatii.yml']
+    paths: ['android/**', 'desktop/**', 'app/**', '.github/workflows/aplicatii.yml']
   workflow_dispatch:
 
 permissions:
@@ -52,13 +52,56 @@ jobs:
           NUMAR_VERSIUNE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          ./gradlew --no-daemon assembleRelease assembleDebug
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/MeteoANM.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MeteoANM-test.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: android
           path: MeteoANM.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-test
+          path: MeteoANM-test.apk
+
+  # Test pe telefoane Android simulate: Android 9 (API 28) și Android 14 (API 34).
+  android-test:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 34]
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-test
+
+      - name: Pornește accelerarea pentru emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Testează descărcarea pe telefon
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash android/test-emulator.sh MeteoANM-test.apk rezultate-android-${{ matrix.api }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rezultate-android-${{ matrix.api }}
+          path: rezultate-android-${{ matrix.api }}
 
   windows:
     runs-on: windows-latest
@@ -69,11 +112,27 @@ jobs:
         with:
           node-version: 22
 
+      - name: Instalează
+        working-directory: desktop
+        shell: bash
+        run: npm install --no-audit --no-fund
+
+      - name: Testează descărcarea pe Windows (poză și ZIP pe Desktop)
+        working-directory: desktop
+        shell: bash
+        run: node test/descarcare.js
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rezultat-windows
+          path: desktop/test/rezultat-desktop.png
+          if-no-files-found: ignore
+
       - name: Construiește programul de instalare
         working-directory: desktop
         shell: bash
         run: |
-          npm install --no-audit --no-fund
           npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
           npx electron-builder --win --publish never
           cp dist/MeteoANM-Setup.exe "$GITHUB_WORKSPACE/MeteoANM-Setup.exe"
@@ -84,12 +143,15 @@ jobs:
           path: MeteoANM-Setup.exe
 
   publica:
-    needs: [android, windows]
+    needs: [android, android-test, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
-          merge-multiple: true
+          name: android
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
 
       - name: Pune aplicațiile la descărcare
         env:

@@ -1,6 +1,6 @@
 # Meteo ANM – capturi zilnice
 
-În fiecare dimineață la **05:00 (ora României)**, un robot din cloud (GitHub Actions) deschide
+În fiecare dimineață, la **04:40 (ora României)** și cel târziu la **05:00**, un robot din cloud (GitHub Actions) deschide
 [meteoromania.ro](https://www.meteoromania.ro/) și face câte o captură de ecran pentru:
 
 - Alexandria
@@ -19,7 +19,7 @@ Aplicația se instalează pe calculator (Windows/Mac, din Chrome sau Edge) și p
 | Parte | Unde | Ce face |
 |---|---|---|
 | `scripts/capture.js` | robotul | deschide site-ul ANM, alege stația, deschide fereastra ei pe hartă și face captura |
-| `scripts/run-daily.js` | robotul | așteaptă ora 05:00, verifică să fie datele de azi (de la ora 04:00), salvează ziua și ZIP-ul |
+| `scripts/run-daily.js` | robotul | „veghea” de noapte până la 04:40, pozele (cu datele de la 04:00), ZIP-ul și arhiva |
 | `scripts/build-index.js` | robotul | păstrează ultimele 30 de zile și scrie lista pentru aplicație |
 | `.github/workflows/capturi.yml` | GitHub | pornește robotul zilnic și publică aplicația cu pozele |
 | `app/` | aplicația | lista pe zile, previzualizare, descărcare, instalare |
@@ -35,7 +35,9 @@ Ultimele versiuni se descarcă de aici:
 
 Le construiește automat workflow-ul `.github/workflows/aplicatii.yml` (din `android/` și `desktop/`).
 Ambele aplicații deschid lista de capturi, așa că pozele noi apar fără să reinstalezi nimic.
-Pozele descărcate ajung în **Descărcări/Meteo ANM**, pe telefon și pe calculator.
+Pe calculator, pozele (PNG) și ZIP-ul descărcate apar **direct pe Desktop**.
+Pe telefon, pozele apar în **Galerie** (Imagini/Meteo ANM), iar ZIP-ul în **Descărcări/Meteo ANM**.
+La fiecare construire, descărcarea e testată automat pe Windows și pe telefoane Android simulate (Android 9 și 14).
 
 Cheia de semnare Android se generează la fiecare construire. Dacă vreodată instalezi un APK mai nou,
 dezinstalează întâi versiunea veche. Ca să poți actualiza direct, pune o cheie fixă în secretele
@@ -59,12 +61,14 @@ depozitului `ANDROID_KEYSTORE_B64` și `ANDROID_KEYSTORE_PASSWORD` (alias `meteo
 
 ## De știut
 
-- GitHub poate porni robotul cu câteva minute întârziere. Robotul pornește din timp și așteaptă singur ora 05:00.
-- Dacă la 05:00 ANM nu a publicat încă datele de la 04:00, robotul reîncearcă la 5 minute, timp de cel mult 45 de minute.
+- GitHub pornește rulările programate cu întârzieri mari (pe 20 decembrie 2026: peste 5 ore). De aceea robotul
+  pornește de seara și „stă de veghe” până la 04:40. O rulare GitHub poate dura cel mult 6 ore, așa că după
+  4 ore de veghe robotul își pornește singur o rulare nouă, care continuă.
+- Dacă la 04:40 ANM nu a publicat încă datele de la 04:00, robotul reîncearcă la 4 minute, până la 05:00.
+- Dacă dintr-un motiv excepțional pozele lipsesc după 05:00, robotul le face imediat ce poate (până la 12:00),
+  iar aplicația le marchează „făcută târziu”.
 - Dacă ANM schimbă aspectul site-ului, robotul poate da eroare. GitHub îți trimite atunci un e-mail
   despre rularea eșuată, iar `scripts/capture.js` trebuie ajustat.
-- Într-un depozit privat, GitHub oferă gratuit 2.000 de minute de rulare pe lună. Robotul folosește
-  în jur de 15–20 de minute pe zi, adică aproximativ 500–600 pe lună.
 - Dacă depozitul nu are deloc activitate timp de 60 de zile, GitHub poate opri rularea programată.
   O repornești din **Actions → Capturi meteo ANM → Enable workflow**.
 
@@ -73,7 +77,7 @@ depozitului `ANDROID_KEYSTORE_B64` și `ANDROID_KEYSTORE_PASSWORD` (alias `meteo
 ```bash
 npm install
 npx playwright install chromium
-npm run test-capturi
+node scripts/run-daily.js captureaza arhiva   # cu FARA_ASTEPTARE=1 FORTEAZA=1 pentru test
 ```
 
 Pozele apar în `arhiva/capturi/<data>/`.

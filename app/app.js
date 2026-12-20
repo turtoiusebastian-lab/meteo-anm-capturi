@@ -48,6 +48,11 @@ function cardZi(zi) {
   if (zi.zi === aziBucuresti()) antet.append(el('span', { class: 'eticheta-azi' }, 'Azi'));
   const ora = zi.statii[0] && zi.statii[0].ora;
   antet.append(el('span', { class: 'detaliu' }, `date ANM de la ora ${ora || '?'}`));
+  // Poza trebuie făcută cel târziu la 05:00; dacă robotul a întârziat, spunem clar.
+  const oraFacut = zi.facutLa ? zi.facutLa.slice(11, 16) : '';
+  if (oraFacut && oraFacut > '05:00') {
+    antet.append(el('span', { class: 'eticheta-tarziu' }, `făcută târziu, la ${oraFacut}`));
+  }
   antet.append(el('a', { class: 'btn', href: `${baza}ANM_${zi.zi}.zip`, download: `ANM_${zi.zi}.zip` }, 'Descarcă toate 4 (ZIP)'));
 
   const grila = el('div', { class: 'grila' });
@@ -84,7 +89,7 @@ async function incarca() {
     toateZilele = index.zile || [];
     stare.remove();
     if (!toateZilele.length) {
-      continut.append(el('p', { class: 'stare' }, 'Încă nu există capturi. Prima se face mâine la ora 05:00.'));
+      continut.append(el('p', { class: 'stare' }, 'Încă nu există capturi. Robotul le face în fiecare dimineață, până la ora 05:00.'));
       return;
     }
     afiseazaMaiMulte();
@@ -117,15 +122,31 @@ const LINK_WINDOWS = 'https://github.com/turtoiusebastian-lab/meteo-anm-capturi/
 
 if (inAplicatieAndroid || inAplicatieDesktop) butonAplicatie.hidden = true;
 
-// În aplicația Android, butoanele "Descarcă" salvează direct în telefon (Descărcări/Meteo ANM).
+// În aplicația Android, butoanele "Descarcă" trimit fișierul aplicației, care pune pozele
+// în Galerie (Imagini/Meteo ANM) și ZIP-ul în Descărcări/Meteo ANM.
 if (inAplicatieAndroid) {
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[download]');
     if (!a) return;
     e.preventDefault();
     window.AplicatieAndroid.descarca(a.href, a.getAttribute('download') || '');
+    window.aratMesaj('Se descarcă...');
   });
 }
+
+// Mesaj scurt jos pe ecran (îl folosesc și aplicațiile Android/Windows după o descărcare).
+let temporizatorMesaj;
+window.aratMesaj = (text, eroare = false) => {
+  let m = document.getElementById('mesaj');
+  if (!m) {
+    m = el('div', { id: 'mesaj', role: 'status', 'aria-live': 'polite' });
+    document.body.append(m);
+  }
+  m.textContent = text;
+  m.className = eroare ? 'vizibil eroare' : 'vizibil';
+  clearTimeout(temporizatorMesaj);
+  temporizatorMesaj = setTimeout(() => { m.className = ''; }, 4500);
+};
 
 // Butonul "Înapoi" al telefonului închide întâi ferestrele deschise.
 window.inchideFereastra = () => {

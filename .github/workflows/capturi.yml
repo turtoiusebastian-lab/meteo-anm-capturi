@@ -1,33 +1,42 @@
 name: Capturi meteo ANM
 
+# Pozele se fac zilnic la 04:40 ora României, cel târziu la 05:00.
+#
+# GitHub pornește rulările programate cu întârzieri mari (am văzut 5–6 ore), așa că nu ne
+# bazăm pe ora pornirii: robotul pornește de seara și „stă de veghe” până la 04:40.
+# O rulare GitHub poate dura cel mult 6 ore, deci după 4 ore de veghe robotul își
+# pornește singur o rulare nouă (pornirile manuale/automate de acest fel nu întârzie).
+# Pornirile de mai jos sunt doar ca veghea să înceapă seara; dacă una e deja activă,
+# celelalte așteaptă la rând și apoi se opresc singure.
+# Ore UTC → ora României: iarna 21:30 ... 03:30, vara 22:30 ... 04:30.
 on:
-  # GitHub folosește ora UTC și poate porni robotul cu întârzieri de câteva ore.
-  # De aceea îl pornim de mai multe ori în timpul nopții: prima pornire așteaptă
-  # singură până la 05:00 ora României și face pozele, iar celelalte văd că pozele
-  # există deja și se opresc. Orele de mai jos (UTC) înseamnă, ora României:
-  #   iarna: 00:40, 02:10, 03:40, 04:50   ·   vara: 01:40, 03:10, 04:40, 05:50
   schedule:
-    - cron: '40 22 * * *'
-    - cron: '10 0 * * *'
-    - cron: '40 1 * * *'
-    - cron: '50 2 * * *'
+    - cron: '30 19 * * *'
+    - cron: '30 20 * * *'
+    - cron: '30 21 * * *'
+    - cron: '30 22 * * *'
+    - cron: '30 23 * * *'
+    - cron: '30 0 * * *'
+    - cron: '30 1 * * *'
   workflow_dispatch:
     inputs:
       acum:
-        description: 'Fă capturile acum (fără să aștepți ora 05:00), chiar dacă există deja pentru azi'
+        description: 'Fă pozele chiar acum (rulare manuală). Debifat = robotul așteaptă ora 04:40.'
         type: boolean
         default: true
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/**']
+    paths: ['app/**', '.github/workflows/capturi.yml']
 
 permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
-  group: capturi
+  # Publicarea aplicației (la modificări de cod) nu trebuie să încurce veghea robotului.
+  group: ${{ github.event_name == 'push' && 'publicare' || 'robot' }}
   cancel-in-progress: false
 
 jobs:
@@ -36,10 +45,25 @@ jobs:
     timeout-minutes: 355
     outputs:
       pages: ${{ steps.artefact.outcome == 'success' }}
+    env:
+      MANUAL_ACUM: ${{ github.event_name == 'workflow_dispatch' && inputs.acum && '1' || '' }}
     steps:
       - uses: actions/checkout@v6
 
-      - name: Ia arhiva de capturi (ramura "capturi")
+      - uses: actions/setup-node@v4
+        if: github.event_name != 'push'
+        with:
+          node-version: 22
+          cache: npm
+
+      # Instalăm înainte de așteptare, ca la 04:40 totul să fie gata.
+      - name: Instalează browserul
+        if: github.event_name != 'push'
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Ia arhiva de poze (ramura "capturi")
         run: |
           if git ls-remote --exit-code --heads origin capturi >/dev/null; then
             git fetch --depth=1 origin capturi
@@ -48,41 +72,57 @@ jobs:
             mkdir -p arhiva/capturi
           fi
 
-      - uses: actions/setup-node@v4
-        if: github.event_name != 'push'
-        with:
-          node-version: 22
-          cache: npm
+      - name: Veghe până la 04:40
+        id: plan
+        if: github.event_name != 'push' && env.MANUAL_ACUM != '1'
+        run: node scripts/run-daily.js planifica arhiva
 
-      - name: Instalează browserul
-        if: github.event_name != 'push'
-        run: |
-          npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
-
-      - name: Fă capturile
-        if: github.event_name != 'push'
+      - name: Pornește rularea care continuă veghea
+        if: steps.plan.outputs.actiune == 'relanseaza'
         env:
-          TZ: Europe/Bucharest
-          FARA_ASTEPTARE: ${{ github.event_name == 'workflow_dispatch' && inputs.acum && '1' || '' }}
-          FORTEAZA: ${{ github.event_name == 'workflow_dispatch' && inputs.acum && '1' || '' }}
-        run: node scripts/run-daily.js arhiva
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/capturi.yml/dispatches" \
+            -f ref=main -f 'inputs[acum]=false'
+          echo "Am pornit o rulare nouă care continuă veghea."
+
+      # Luăm arhiva din nou, ca să nu suprascriem ce s-a salvat cât am așteptat.
+      - name: Reîmprospătează arhiva
+        if: steps.plan.outputs.actiune == 'captureaza' || env.MANUAL_ACUM == '1'
+        run: |
+          git worktree remove --force arhiva 2>/dev/null || rm -rf arhiva
+          if git ls-remote --exit-code --heads origin capturi >/dev/null; then
+            git fetch --depth=1 origin capturi
+            git worktree add arhiva FETCH_HEAD
+          else
+            mkdir -p arhiva/capturi
+          fi
+
+      - name: Fă pozele
+        id: poze
+        if: steps.plan.outputs.actiune == 'captureaza' || env.MANUAL_ACUM == '1'
+        env:
+          FARA_ASTEPTARE: ${{ env.MANUAL_ACUM }}
+          FORTEAZA: ${{ env.MANUAL_ACUM }}
+        run: node scripts/run-daily.js captureaza arhiva
 
       - name: Salvează arhiva
-        if: github.event_name != 'push'
+        if: steps.poze.outcome == 'success'
         run: |
           cd arhiva
           # Păstrăm un singur commit pe ramura "capturi", ca depozitul să nu crească la nesfârșit.
           rm -rf .git
-          if [ -z "$(ls -A)" ]; then echo "Nu există capturi încă."; exit 0; fi
+          if [ -z "$(ls -A)" ]; then echo "Nu există poze încă."; exit 0; fi
           git init -q -b capturi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Capturi actualizate $(TZ=Europe/Bucharest date '+%Y-%m-%d %H:%M')"
+          git commit -q -m "Poze actualizate $(TZ=Europe/Bucharest date '+%Y-%m-%d %H:%M')"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturi:capturi
 
       - name: Pregătește site-ul
+        id: site
+        if: steps.poze.outcome == 'success' || github.event_name == 'push'
         run: |
           mkdir -p _site
           cp -r app/. _site/
@@ -94,6 +134,7 @@ jobs:
       # Dacă GitHub Pages nu e pornit, pașii de mai jos sunt săriți fără eroare;
       # pozele rămân oricum salvate pe ramura "capturi".
       - id: pages
+        if: steps.site.outcome == 'success'
         uses: actions/configure-pages@v5
         continue-on-error: true
       - id: artefact

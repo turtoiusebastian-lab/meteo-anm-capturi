@@ -17,7 +17,14 @@ const INALTIME = 840;  // înălțimea capturii
 
 async function capteazaStatie(browser, statie, folder) {
   const page = await browser.newPage({ viewport: { width: LATIME, height: INALTIME }, locale: 'ro-RO', timezoneId: 'Europe/Bucharest' });
+  try {
+    return await capteazaInPagina(page, statie, folder);
+  } finally {
+    await page.close().catch(() => {});
+  }
+}
 
+async function capteazaInPagina(page, statie, folder) {
   // Păstrăm o referință la harta Leaflet ca să putem deschide fereastra stației.
   await page.addInitScript(() => {
     let _L;
@@ -42,7 +49,6 @@ async function capteazaStatie(browser, statie, folder) {
   await page.goto(URL_ANM, { waitUntil: 'networkidle', timeout: 120000 });
   await page.waitForFunction(() => window.__hartaANM && document.querySelectorAll('.leaflet-marker-icon.iconMeteo').length > 0, null, { timeout: 60000 });
 
-  // Ascundem bannerul de cookies, dacă apare.
   // Ascundem ce nu apare în exemple: bannerul de cookies, bara neagră de
   // controale a hărții și butonul de accesibilitate.
   await page.addStyleTag({ content: [
@@ -101,9 +107,21 @@ async function capteazaStatie(browser, statie, folder) {
   await page.evaluate((y) => window.scrollTo(0, y), sus);
   await page.waitForTimeout(800);
 
+  // Verificăm că primul card din bara de jos este chiar stația cerută.
+  const primulCard = await page.evaluate(() => {
+    const slider = document.querySelector('.situatiameteo-slider');
+    const stanga = slider.getBoundingClientRect().left;
+    let primul = null;
+    for (const li of slider.querySelectorAll('ul.slides > li')) {
+      const r = li.getBoundingClientRect();
+      if (r.width > 0 && r.left >= stanga - 5 && (!primul || r.left < primul.left)) primul = { id: li.id, left: r.left };
+    }
+    return primul && primul.id;
+  });
+  if (primulCard !== statie.id) throw new Error(`Primul card este „${primulCard}”, nu „${statie.id}”`);
+
   const fisier = path.join(folder, `${statie.fisier}.png`);
   await page.screenshot({ path: fisier });
-  await page.close();
   return { statie: statie.nume, fisier: path.basename(fisier), data: rezultat.data, ora: rezultat.ora };
 }
 

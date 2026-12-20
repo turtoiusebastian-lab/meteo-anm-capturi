@@ -2,16 +2,14 @@ package ro.meteoanm.capturi;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.DownloadManager;
-import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
@@ -32,9 +30,11 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
 /**
- * Aplicația Meteo ANM: deschide lista de capturi zilnice și salvează pozele
- * în folderul Descărcări / Meteo ANM al telefonului.
+ * Aplicația Meteo ANM: deschide lista de capturi zilnice. Pozele descărcate apar
+ * în Galerie (Imagini/Meteo ANM), iar ZIP-urile în Descărcări/Meteo ANM.
  */
 public class MainActivity extends Activity {
 
@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     private ProgressBar incarcare;
     private LinearLayout faraInternet;
     private long ultimaIncarcare = 0;
+    private String testApasa;
 
     // descărcare amânată până primim permisiunea (doar Android 9 și mai vechi)
     private String urlAmanat, numeAmanat;
@@ -108,6 +109,12 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 incarcare.setVisibility(View.GONE);
+                if (testApasa != null) {
+                    String selector = testApasa;
+                    testApasa = null;
+                    web.postDelayed(() -> web.evaluateJavascript(
+                            "document.querySelector(" + JSONObject.quote(selector) + ").click()", null), 4000);
+                }
             }
 
             @Override
@@ -120,6 +127,13 @@ public class MainActivity extends Activity {
         });
         web.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) ->
                 descarca(url, URLUtil.guessFileName(url, contentDisposition, mimetype)));
+
+        // Doar pentru testele automate (versiunea de test): apasă un buton din pagină.
+        boolean versiuneTest = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (versiuneTest) {
+            WebView.setWebContentsDebuggingEnabled(true);
+            testApasa = getIntent().getStringExtra("test_apasa");
+        }
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else incarca();
@@ -165,6 +179,11 @@ public class MainActivity extends Activity {
     }
 
     private void descarca(String url, String nume) {
+        Uri u = Uri.parse(url);
+        if (!"https".equals(u.getScheme()) || !GAZDA.equals(u.getHost())) {
+            anunta("Pot descărca doar pozele Meteo ANM.", true);
+            return;
+        }
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P
                 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             urlAmanat = url;
@@ -172,19 +191,26 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, COD_PERMISIUNE);
             return;
         }
-        try {
-            String fisier = (nume == null || nume.isEmpty()) ? URLUtil.guessFileName(url, null, null) : nume;
-            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
-            r.setTitle(fisier);
-            r.setDescription("Meteo ANM");
-            r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Meteo ANM/" + fisier);
-            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-            dm.enqueue(r);
-            Toast.makeText(this, "Se descarcă în Descărcări/Meteo ANM: " + fisier, Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            Toast.makeText(this, "Descărcarea nu a pornit: " + e.getMessage(), Toast.LENGTH_LONG).show();
-        }
+        String fisier = (nume == null || nume.trim().isEmpty()) ? URLUtil.guessFileName(url, null, null) : nume.trim();
+        fisier = fisier.replaceAll("[\\\\/:*?\"<>|]", "_");
+        // Descărcăm în fundal, ca aplicația să nu se blocheze.
+        new Thread(() -> {
+            try {
+                String unde = Salvare.salveaza(getApplicationContext(), url, fisier);
+                anunta("Salvat în " + unde + ": " + fisier, false);
+            } catch (Exception e) {
+                anunta("Descărcarea nu a reușit. Verifică internetul și încearcă din nou.", true);
+            }
+        }).start();
+    }
+
+    /** Arată mesajul în pagină (aratMesaj) și ca Toast. */
+    private void anunta(String text, boolean eroare) {
+        runOnUiThread(() -> {
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+            String js = "window.aratMesaj && window.aratMesaj(" + JSONObject.quote(text) + ", " + eroare + ")";
+            web.evaluateJavascript(js, null);
+        });
     }
 
     @Override

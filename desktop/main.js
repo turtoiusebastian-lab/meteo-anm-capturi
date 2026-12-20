@@ -1,15 +1,34 @@
 // Aplicația de calculator Meteo ANM: o fereastră cu lista de capturi zilnice.
-// Pozele descărcate se salvează în Descărcări\Meteo ANM.
+// Pozele și ZIP-urile descărcate se salvează direct pe Desktop.
 const { app, BrowserWindow, shell, Menu, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
-const ADRESA = 'https://turtoiusebastian-lab.github.io/meteo-anm-capturi/';
-const GAZDA = 'turtoiusebastian-lab.github.io';
+// METEO_ANM_ADRESA permite testarea aplicației cu o copie locală a paginii.
+const ADRESA = process.env.METEO_ANM_ADRESA || 'https://turtoiusebastian-lab.github.io/meteo-anm-capturi/';
+const GAZDA = new URL(ADRESA).host;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let fereastra;
+
+// Dacă pe Desktop există deja un fișier cu același nume, adăugăm (2), (3)...
+function caleLibera(folder, nume) {
+  fs.mkdirSync(folder, { recursive: true });
+  const ext = path.extname(nume);
+  const baza = path.basename(nume, ext);
+  let cale = path.join(folder, nume);
+  for (let i = 2; fs.existsSync(cale); i++) cale = path.join(folder, `${baza} (${i})${ext}`);
+  return cale;
+}
+
+// Arată un mesaj în pagina aplicației (funcția aratMesaj din app.js).
+function mesaj(text, eroare = false) {
+  if (!fereastra || fereastra.isDestroyed()) return;
+  fereastra.webContents
+    .executeJavaScript(`window.aratMesaj && window.aratMesaj(${JSON.stringify(text)}, ${eroare})`)
+    .catch(() => {});
+}
 
 function creeazaFereastra() {
   Menu.setApplicationMenu(null);
@@ -42,19 +61,22 @@ function creeazaFereastra() {
     if (principal && cod !== -3) fereastra.loadFile(path.join(__dirname, 'fara-internet.html'));
   });
 
-  // Descărcările merg direct în Descărcări\Meteo ANM, fără întrebări.
+  // Descărcările (poze și ZIP) se salvează direct pe Desktop, fără întrebări,
+  // iar în aplicație apare un mesaj cu numele fișierului.
   wc.session.on('will-download', (e, item) => {
-    const folder = path.join(app.getPath('downloads'), 'Meteo ANM');
-    fs.mkdirSync(folder, { recursive: true });
-    const tinta = path.join(folder, item.getFilename());
+    const tinta = caleLibera(app.getPath('desktop'), item.getFilename());
     item.setSavePath(tinta);
     item.once('done', (_ev, stare) => {
+      const nume = path.basename(tinta);
       if (stare === 'completed') {
+        mesaj(`Salvat pe Desktop: ${nume}`);
         if (Notification.isSupported()) {
-          const n = new Notification({ title: 'Descărcare gata', body: `${item.getFilename()} – în Descărcări\\Meteo ANM. Click ca să deschizi folderul.` });
+          const n = new Notification({ title: 'Salvat pe Desktop', body: `${nume} – click ca să-l vezi.` });
           n.on('click', () => shell.showItemInFolder(tinta));
           n.show();
         }
+      } else {
+        mesaj(`Descărcarea nu a reușit (${nume}). Verifică internetul și încearcă din nou.`, true);
       }
     });
   });
