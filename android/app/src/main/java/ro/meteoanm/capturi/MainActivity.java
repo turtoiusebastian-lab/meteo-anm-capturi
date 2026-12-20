@@ -109,11 +109,14 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 incarcare.setVisibility(View.GONE);
+                android.util.Log.i(Salvare.TAG, "Pagina încărcată: " + url);
                 if (testApasa != null) {
                     String selector = testApasa;
                     testApasa = null;
-                    web.postDelayed(() -> web.evaluateJavascript(
-                            "document.querySelector(" + JSONObject.quote(selector) + ").click()", null), 4000);
+                    // Așteptăm să apară butonul (lista de poze se încarcă după pagină), apoi îl apăsăm.
+                    String js = "(function(){var e=document.querySelector(" + JSONObject.quote(selector) + ");"
+                            + "if(!e)return 'lipsa';e.click();return 'apasat';})()";
+                    apasaCandApare(js, 30);
                 }
             }
 
@@ -137,6 +140,14 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else incarca();
+    }
+
+    /** Doar pentru teste: încearcă să apese butonul, o dată pe secundă, de cel mult "ramase" ori. */
+    private void apasaCandApare(String js, int ramase) {
+        web.postDelayed(() -> web.evaluateJavascript(js, rezultat -> {
+            android.util.Log.i(Salvare.TAG, "Test apăsare: " + rezultat);
+            if (rezultat != null && rezultat.contains("lipsa") && ramase > 1) apasaCandApare(js, ramase - 1);
+        }), 1000);
     }
 
     private void incarca() {
@@ -199,6 +210,7 @@ public class MainActivity extends Activity {
                 String unde = Salvare.salveaza(getApplicationContext(), url, fisier);
                 anunta("Salvat în " + unde + ": " + fisier, false);
             } catch (Exception e) {
+                android.util.Log.e(Salvare.TAG, "Descărcare eșuată: " + url, e);
                 anunta("Descărcarea nu a reușit. Verifică internetul și încearcă din nou.", true);
             }
         }).start();

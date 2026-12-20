@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.util.Log;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -27,11 +28,28 @@ import java.util.Locale;
 final class Salvare {
 
     static final String FOLDER = "Meteo ANM";
+    static final String TAG = "MeteoANM";
 
     private Salvare() { }
 
-    /** Descarcă url și îl salvează ca "nume". Întoarce locul, pentru mesajul către utilizator. */
+    /** Descarcă url și îl salvează ca "nume", cu până la 3 încercări (semnal slab). Întoarce locul. */
     static String salveaza(Context ctx, String url, String nume) throws IOException {
+        IOException ultima = null;
+        for (int incercare = 1; incercare <= 3; incercare++) {
+            try {
+                String unde = oIncercare(ctx, url, nume);
+                Log.i(TAG, "Salvat " + nume + " în " + unde);
+                return unde;
+            } catch (IOException e) {
+                ultima = e;
+                Log.w(TAG, "Încercarea " + incercare + " pentru " + nume + " a eșuat: " + e);
+                try { Thread.sleep(2000L * incercare); } catch (InterruptedException ie) { break; }
+            }
+        }
+        throw ultima;
+    }
+
+    private static String oIncercare(Context ctx, String url, String nume) throws IOException {
         boolean poza = nume.toLowerCase(Locale.ROOT).endsWith(".png");
         String mime = poza ? "image/png" : "application/zip";
 

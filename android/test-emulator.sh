@@ -12,6 +12,11 @@ echo "Android API $API"
 
 adb install -r -g "$APK"
 
+# Pornire de încălzire: emulatorul abia pornit are nevoie de timp pentru rețea și WebView.
+adb shell am start -W -n $PKG/.MainActivity
+sleep 40
+adb exec-out screencap -p > "$OUT/ecran-pornire.png"
+
 ruleaza() {
   local selector="$1" eticheta="$2"
   adb shell am force-stop $PKG
@@ -47,6 +52,7 @@ fi
 adb pull "/sdcard/Pictures/Meteo ANM/" "$OUT/poze" >/dev/null 2>&1 || true
 adb pull "/sdcard/Download/Meteo ANM/" "$OUT/zip" >/dev/null 2>&1 || true
 find "$OUT" -type f \( -name '*.png' -o -name '*.zip' \) -exec file {} \; || true
-adb logcat -d | grep -iE "meteoanm|AndroidRuntime" | tail -40 > "$OUT/logcat.txt" || true
+adb logcat -d -s MeteoANM:V chromium:W AndroidRuntime:E > "$OUT/logcat.txt" || true
+echo "--- jurnal aplicație ---"; grep -E "MeteoANM" "$OUT/logcat.txt" | tail -30 || true
 
 exit $eroare
