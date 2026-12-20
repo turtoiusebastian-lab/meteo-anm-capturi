@@ -1,5 +1,6 @@
 package ro.meteoanm.capturi;
 
+import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -16,6 +17,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Locale;
 
 /**
  * Salvează un fișier descărcat în locul potrivit din telefon:
@@ -30,7 +32,7 @@ final class Salvare {
 
     /** Descarcă url și îl salvează ca "nume". Întoarce locul, pentru mesajul către utilizator. */
     static String salveaza(Context ctx, String url, String nume) throws IOException {
-        boolean poza = nume.toLowerCase().endsWith(".png");
+        boolean poza = nume.toLowerCase(Locale.ROOT).endsWith(".png");
         String mime = poza ? "image/png" : "application/zip";
 
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
@@ -51,6 +53,7 @@ final class Salvare {
     }
 
     /** Android 10 și mai nou: prin MediaStore, fără nicio permisiune. */
+    @TargetApi(Build.VERSION_CODES.Q)
     private static void salveazaMediaStore(Context ctx, InputStream in, String nume, String mime, boolean poza) throws IOException {
         ContentResolver cr = ctx.getContentResolver();
         Uri colectie = poza

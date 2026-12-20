@@ -191,8 +191,8 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, COD_PERMISIUNE);
             return;
         }
-        String fisier = (nume == null || nume.trim().isEmpty()) ? URLUtil.guessFileName(url, null, null) : nume.trim();
-        fisier = fisier.replaceAll("[\\\\/:*?\"<>|]", "_");
+        String brut = (nume == null || nume.trim().isEmpty()) ? URLUtil.guessFileName(url, null, null) : nume.trim();
+        final String fisier = brut.replaceAll("[\\\\/:*?\"<>|]", "_");
         // Descărcăm în fundal, ca aplicația să nu se blocheze.
         new Thread(() -> {
             try {
