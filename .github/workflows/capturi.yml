@@ -1,12 +1,15 @@
 name: Capturi meteo ANM
 
 on:
-  # GitHub folosește ora UTC. Pornim la 01:50 și 02:50 UTC, adică
-  # 03:50 / 04:50 ora României iarna și 04:50 / 05:50 vara.
-  # Pornirea de la 03:50 iese imediat (prea devreme), cea de la 04:50
-  # așteaptă până la 05:00, iar cea de la 05:50 iese dacă pozele există deja.
+  # GitHub folosește ora UTC și poate porni robotul cu întârzieri de câteva ore.
+  # De aceea îl pornim de mai multe ori în timpul nopții: prima pornire așteaptă
+  # singură până la 05:00 ora României și face pozele, iar celelalte văd că pozele
+  # există deja și se opresc. Orele de mai jos (UTC) înseamnă, ora României:
+  #   iarna: 00:40, 02:10, 03:40, 04:50   ·   vara: 01:40, 03:10, 04:40, 05:50
   schedule:
-    - cron: '50 1 * * *'
+    - cron: '40 22 * * *'
+    - cron: '10 0 * * *'
+    - cron: '40 1 * * *'
     - cron: '50 2 * * *'
   workflow_dispatch:
     inputs:
@@ -30,7 +33,7 @@ concurrency:
 jobs:
   capturi:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 355
     outputs:
       pages: ${{ steps.artefact.outcome == 'success' }}
     steps:

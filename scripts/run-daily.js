@@ -15,6 +15,7 @@ const ORA_PORNIRE = 5;          // 05:00 ora României
 const ORA_DATE_ASTEPTATA = 4;   // la 05:00, ANM afișează datele de la 04:00
 const MAX_ASTEPTARE_DATE_MIN = 45;
 const PAUZA_REINCERCARE_MIN = 5;
+const MAX_ASTEPTARE_ORE = 5;   // o rulare GitHub poate dura cel mult 6 ore
 
 const somn = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -42,7 +43,26 @@ async function main() {
   const arhiva = path.resolve(process.argv[2] || 'arhiva');
   const capturi = path.join(arhiva, 'capturi');
 
+  // GitHub pornește robotul cu întârzieri care pot ajunge la câteva ore, așa că
+  // îl pornim din timp, în timpul nopții, iar el așteaptă singur până la 05:00.
   let t = acumBucuresti();
+  if (!process.env.FARA_ASTEPTARE) {
+    const secundeAcum = t.ora * 3600 + t.minut * 60 + t.secunda;
+    let secundePana = ORA_PORNIRE * 3600 - secundeAcum;          // până la 05:00 azi
+    if (t.ora >= 20) secundePana += 24 * 3600;                    // seara: 05:00 mâine
+    if (secundePana > MAX_ASTEPTARE_ORE * 3600) {
+      console.log(`Este ${t.ora}:${String(t.minut).padStart(2, '0')} ora României, prea devreme. Las o pornire ulterioară să facă pozele.`);
+      return;
+    }
+    if (secundePana > 0) {
+      console.log(`Aștept ${Math.ceil(secundePana / 60)} minute, până la 05:00 ora României...`);
+      await somn(secundePana * 1000);
+      t = acumBucuresti();
+    } else if (t.ora >= ORA_PORNIRE + 1) {
+      console.warn(`Atenție: GitHub a pornit robotul abia la ${t.ora}:${String(t.minut).padStart(2, '0')}.`);
+    }
+  }
+
   const zi = `${t.an}-${t.luna}-${t.zi}`;
   const ziAnm = `${t.zi}-${t.luna}-${t.an}`;
   const folderZi = path.join(capturi, zi);
@@ -50,22 +70,6 @@ async function main() {
   if (capturiComplete(folderZi, ziAnm) && !process.env.FORTEAZA) {
     console.log(`Capturile pentru ${zi} există deja. Nu fac nimic.`);
     return;
-  }
-
-  // GitHub pornește robotul de două ori (iarna și vara ora UTC diferă față de ora
-  // României). Dacă e prea devreme, ieșim imediat și lăsăm a doua pornire să lucreze,
-  // ca să nu consumăm minute de rulare așteptând.
-  if (!process.env.FARA_ASTEPTARE && (t.ora < ORA_PORNIRE - 1 || (t.ora === ORA_PORNIRE - 1 && t.minut < 30))) {
-    console.log(`Este ${t.ora}:${String(t.minut).padStart(2, '0')} ora României, prea devreme. Las pornirea următoare să facă pozele.`);
-    return;
-  }
-
-  if (!process.env.FARA_ASTEPTARE) {
-    const secundePana = ((ORA_PORNIRE - t.ora) * 3600) - t.minut * 60 - t.secunda;
-    if (secundePana > 0) {
-      console.log(`Aștept ${Math.ceil(secundePana / 60)} minute, până la 05:00 ora României...`);
-      await somn(secundePana * 1000);
-    }
   }
 
   // Facem capturile într-un folder temporar și le mutăm doar dacă au reușit toate.
