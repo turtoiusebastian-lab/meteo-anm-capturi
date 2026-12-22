@@ -46,7 +46,7 @@ La fiecare construire, descărcarea e testată automat pe Windows și pe telefoa
 
 Aplicația Android e semnată cu o cheie fixă, ținută în secretele depozitului `ANDROID_KEYSTORE_B64` și
 `ANDROID_KEYSTORE_PASSWORD` (alias `meteoanm`), așa că versiunile noi se instalează direct peste cele vechi.
-Doar versiunile de dinainte de 1.0.7 trebuie dezinstalate o dată. Dacă secretele lipsesc, se generează o cheie
+Doar versiunile de dinainte de 1.0.8 trebuie dezinstalate o dată. Dacă secretele lipsesc, se generează o cheie
 nouă la fiecare construire și aplicația veche trebuie dezinstalată de fiecare dată.
 
 ## Configurare (o singură dată)
