@@ -23,7 +23,7 @@ import java.util.Locale;
 /**
  * Salvează un fișier descărcat în locul potrivit din telefon:
  *  - pozele (.png) în Imagini/Meteo ANM, ca să apară în Galerie;
- *  - celelalte (.zip) în Descărcări/Meteo ANM.
+ *  - celelalte (.pdf, .zip) în Descărcări/Meteo ANM.
  */
 final class Salvare {
 
@@ -50,8 +50,10 @@ final class Salvare {
     }
 
     private static String oIncercare(Context ctx, String url, String nume) throws IOException {
-        boolean poza = nume.toLowerCase(Locale.ROOT).endsWith(".png");
-        String mime = poza ? "image/png" : "application/zip";
+        String mic = nume.toLowerCase(Locale.ROOT);
+        boolean poza = mic.endsWith(".png");
+        // Tipul trebuie să se potrivească cu numele, altfel Android adaugă altă extensie.
+        String mime = poza ? "image/png" : mic.endsWith(".pdf") ? "application/pdf" : "application/zip";
 
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
         con.setConnectTimeout(20000);

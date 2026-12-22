@@ -61,10 +61,12 @@ function cardZi(zi) {
     const nume = NUME_FRUMOASE[s.statie] || s.statie;
     const img = el('img', { src, alt: `Situația meteo ${nume}, ${s.data} ora ${s.ora}`, loading: 'lazy' });
     grila.append(el('div', { class: 'captura' },
-      el('button', { class: 'miniatura', title: 'Vezi mare', onclick: () => deschide(src, nume, zi.zi, s.fisier) }, img),
+      el('button', { class: 'miniatura', title: 'Vezi mare', onclick: () => deschide(zi, s, nume) }, img),
       el('div', { class: 'jos' },
-        el('div', {}, el('div', { class: 'nume' }, nume), el('div', { class: 'ora' }, `${s.data} ora ${s.ora}`)),
-        el('a', { class: 'btn btn-mic', href: src, download: numeDescarcare(zi.zi, { fisier: s.fisier }) }, 'Descarcă'))));
+        el('div', { class: 'nume' }, nume), el('div', { class: 'ora' }, `${s.data} ora ${s.ora}`)),
+      el('div', { class: 'descarcari' },
+        el('a', { class: 'btn btn-mic', href: src, download: numeDescarcare(zi.zi, s) }, 'Descarcă poza'),
+        ...(s.pdf ? [el('a', { class: 'btn btn-mic btn-pdf', href: baza + s.pdf, download: s.numePdf, title: s.numePdf }, 'Descarcă PDF')] : []))));
   }
   return el('section', { class: 'zi' }, antet, grila);
 }
@@ -104,12 +106,19 @@ async function incarca() {
 
 // Vizualizare mare
 const dialog = document.getElementById('vizualizare');
-function deschide(src, nume, zi, fisier) {
-  document.getElementById('viz-img').src = src;
-  document.getElementById('viz-titlu').textContent = `${nume} · ${dataFrumoasa(zi)}`;
-  const d = document.getElementById('viz-descarca');
-  d.href = src;
-  d.setAttribute('download', numeDescarcare(zi, { fisier }));
+function deschide(zi, s, nume) {
+  const baza = `capturi/${zi.zi}/`;
+  document.getElementById('viz-img').src = baza + s.fisier;
+  document.getElementById('viz-titlu').textContent = `${nume} · ${dataFrumoasa(zi.zi)}`;
+  const poza = document.getElementById('viz-descarca');
+  poza.href = baza + s.fisier;
+  poza.setAttribute('download', numeDescarcare(zi.zi, s));
+  const pdf = document.getElementById('viz-descarca-pdf');
+  pdf.hidden = !s.pdf;
+  if (s.pdf) {
+    pdf.href = baza + s.pdf;
+    pdf.setAttribute('download', s.numePdf);
+  }
   dialog.showModal();
 }
 document.getElementById('viz-inchide').addEventListener('click', () => dialog.close());
@@ -126,12 +135,18 @@ const LINK_WINDOWS = 'https://github.com/turtoiusebastian-lab/meteo-anm-capturi/
 if (inAplicatieAndroid || inAplicatieDesktop) butonAplicatie.hidden = true;
 
 // În aplicația Android, butoanele "Descarcă" trimit fișierul aplicației, care pune pozele
-// în Galerie (Imagini/Meteo ANM) și ZIP-ul în Descărcări/Meteo ANM.
+// în Galerie (Imagini/Meteo ANM), iar PDF-urile și ZIP-ul în Descărcări/Meteo ANM.
+// Prima versiune a aplicației Android nu știe să salveze PDF-uri: propunem actualizarea.
 if (inAplicatieAndroid) {
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[download]');
     if (!a) return;
     e.preventDefault();
+    if (/\.pdf$/.test(a.getAttribute('href')) && !window.AplicatieAndroid.versiune) {
+      dialog.close();
+      arataActualizare();
+      return;
+    }
     window.AplicatieAndroid.descarca(a.href, a.getAttribute('download') || '');
     window.aratMesaj('Se descarcă...');
   });
@@ -160,6 +175,15 @@ window.inchideFereastra = () => {
 // În browser: butonul duce la descărcarea aplicației potrivite.
 const ajutor = document.getElementById('ajutor-instalare');
 document.getElementById('ajutor-inchide').addEventListener('click', () => ajutor.close());
+function arataActualizare() {
+  document.getElementById('ajutor-titlu').textContent = 'Actualizează aplicația';
+  document.getElementById('ajutor-text').innerHTML = `
+    <p>Pentru PDF ai nevoie de versiunea nouă a aplicației. Pozele se descarcă în continuare și din aceasta.</p>
+    <a class="btn btn-mare" href="${LINK_APK}">Descarcă versiunea nouă (APK)</a>
+    <p class="nota">Dacă telefonul nu o instalează peste cea veche, dezinstalează întâi aplicația veche.
+    Pozele salvate în telefon rămân.</p>`;
+  ajutor.showModal();
+}
 butonAplicatie.addEventListener('click', () => {
   const android = /Android/.test(UA);
   const iphone = /iPhone|iPad|iPod/.test(UA);

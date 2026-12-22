@@ -12,6 +12,9 @@ Fiecare captură arată ca pe site: harta cu fereastra stației deschisă și, d
 cu stația aleasă pe primul loc. Nu ai nevoie de niciun calculator pornit.
 
 Pozele apar în aplicație, unde le poți vedea mare și descărca una câte una sau toate 4 într-un ZIP.
+Fiecare poză se poate descărca și ca **PDF** (A4 culcat), cu numele
+`Situatie Meteo <stația> <ziua precedentă> - <ziua pozei>.pdf`,
+de exemplu `Situatie Meteo Turnu Magurele 20.12.2026 - 21.12.2026.pdf`.
 Aplicația se instalează pe calculator (Windows/Mac, din Chrome sau Edge) și pe Android (din Chrome).
 
 ## Cum funcționează
@@ -20,6 +23,7 @@ Aplicația se instalează pe calculator (Windows/Mac, din Chrome sau Edge) și p
 |---|---|---|
 | `scripts/capture.js` | robotul | deschide site-ul ANM, alege stația, deschide fereastra ei pe hartă și face captura |
 | `scripts/run-daily.js` | robotul | „veghea” de noapte până la 04:40, pozele (cu datele de la 04:00), ZIP-ul și arhiva |
+| `scripts/pdf.js` | publicarea | face câte un PDF din fiecare poză, la fiecare publicare (și pentru zilele vechi) |
 | `scripts/build-index.js` | robotul | păstrează ultimele 30 de zile și scrie lista pentru aplicație |
 | `.github/workflows/capturi.yml` | GitHub | pornește robotul zilnic și publică aplicația cu pozele |
 | `app/` | aplicația | lista pe zile, previzualizare, descărcare, instalare |
@@ -35,8 +39,9 @@ Ultimele versiuni se descarcă de aici:
 
 Le construiește automat workflow-ul `.github/workflows/aplicatii.yml` (din `android/` și `desktop/`).
 Ambele aplicații deschid lista de capturi, așa că pozele noi apar fără să reinstalezi nimic.
-Pe calculator, pozele (PNG) și ZIP-ul descărcate apar **direct pe Desktop**.
-Pe telefon, pozele apar în **Galerie** (Imagini/Meteo ANM), iar ZIP-ul în **Descărcări/Meteo ANM**.
+Pe calculator, pozele (PNG), PDF-urile și ZIP-ul descărcate apar **direct pe Desktop**.
+Pe telefon, pozele apar în **Galerie** (Imagini/Meteo ANM), iar PDF-urile și ZIP-ul în **Descărcări/Meteo ANM**.
+Salvarea PDF-urilor pe telefon cere aplicația Android cu PDF (din 22 decembrie 2026); cea veche propune actualizarea.
 La fiecare construire, descărcarea e testată automat pe Windows și pe telefoane Android simulate (Android 9 și 14).
 
 Cheia de semnare Android se generează la fiecare construire. Dacă vreodată instalezi un APK mai nou,

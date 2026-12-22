@@ -5,7 +5,7 @@ name: Aplicații Android și Windows
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'desktop/**', 'app/**', '.github/workflows/aplicatii.yml']
+    paths: ['android/**', 'desktop/**', 'app/**', 'scripts/pdf.js', 'test/**', '.github/workflows/aplicatii.yml']
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Numele, pagina și conținutul PDF-urilor.
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+
   android:
     runs-on: ubuntu-latest
     steps:
@@ -117,7 +128,7 @@ jobs:
         shell: bash
         run: npm install --no-audit --no-fund
 
-      - name: Testează descărcarea pe Windows (poză și ZIP pe Desktop)
+      - name: Testează descărcarea pe Windows (poză, PDF și ZIP pe Desktop)
         working-directory: desktop
         shell: bash
         run: node test/descarcare.js
@@ -143,7 +154,7 @@ jobs:
           path: MeteoANM-Setup.exe
 
   publica:
-    needs: [android, android-test, windows]
+    needs: [pdf, android, android-test, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

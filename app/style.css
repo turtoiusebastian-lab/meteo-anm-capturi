@@ -56,7 +56,9 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px; }
   all: unset; cursor: zoom-in; display: block; aspect-ratio: 1600 / 840; background: #dde6ef;
 }
 .captura img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.captura .jos { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+.captura .jos { padding: 8px 10px 0; }
+.captura .descarcari { display: flex; gap: 8px; padding: 8px 10px 10px; margin-top: auto; }
+.captura .descarcari .btn { flex: 1; text-align: center; padding-inline: 4px; white-space: nowrap; }
 .captura .nume { font-weight: 600; font-size: .92rem; }
 .captura .ora { color: var(--gri); font-size: .8rem; }
 
@@ -67,6 +69,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px; }
 }
 .btn:hover { filter: brightness(1.08); }
 .btn-mic { padding: 6px 10px; font-size: .82rem; }
+.btn-pdf { background: #b3261e; }
 .btn-alb { background: #fff; color: var(--albastru); }
 .btn-gri { background: #e6ebf0; color: var(--text); }
 
@@ -80,7 +83,8 @@ dialog#vizualizare::backdrop { background: rgba(0, 0, 0, .75); }
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 8px 10px; color: #fff; background: #1d2630;
 }
-.viz-actiuni { display: flex; gap: 8px; }
+.viz-actiuni { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.viz-actiuni .btn { white-space: nowrap; }
 #viz-img { display: block; max-width: 96vw; max-height: calc(96vh - 52px); }
 
 dialog.ajutor {
@@ -105,3 +109,9 @@ dialog.ajutor hr { border: 0; border-top: 1px solid #e1e8ef; margin: 14px 0; }
 }
 #mesaj.vizibil { opacity: 1; transform: translate(-50%, 0); }
 #mesaj.eroare { background: #a32020; }
+@media (max-width: 560px) {
+  .viz-bara { flex-direction: column; align-items: stretch; }
+  .viz-actiuni { flex-wrap: nowrap; }
+  .viz-actiuni .btn { flex: 1 1 auto; text-align: center; padding-inline: 6px; }
+  #viz-img { max-height: calc(96vh - 96px); }
+}

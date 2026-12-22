@@ -1,5 +1,5 @@
 // Aplicația de calculator Meteo ANM: o fereastră cu lista de capturi zilnice.
-// Pozele și ZIP-urile descărcate se salvează direct pe Desktop.
+// Pozele, PDF-urile și ZIP-urile descărcate se salvează direct pe Desktop.
 const { app, BrowserWindow, shell, Menu, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -61,7 +61,7 @@ function creeazaFereastra() {
     if (principal && cod !== -3) fereastra.loadFile(path.join(__dirname, 'fara-internet.html'));
   });
 
-  // Descărcările (poze și ZIP) se salvează direct pe Desktop, fără întrebări,
+  // Descărcările (poze, PDF și ZIP) se salvează direct pe Desktop, fără întrebări,
   // iar în aplicație apare un mesaj cu numele fișierului.
   wc.session.on('will-download', (e, item) => {
     const tinta = caleLibera(app.getPath('desktop'), item.getFilename());

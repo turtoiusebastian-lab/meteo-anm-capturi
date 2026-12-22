@@ -26,7 +26,7 @@ on:
         default: true
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/capturi.yml']
+    paths: ['app/**', 'scripts/pdf.js', '.github/workflows/capturi.yml']
 
 permissions:
   contents: write
@@ -129,6 +129,8 @@ jobs:
           mkdir -p _site/capturi
           cp -r arhiva/capturi/. _site/capturi/ 2>/dev/null || true
           [ -f _site/capturi/index.json ] || echo '{"zile":[]}' > _site/capturi/index.json
+          # Câte un PDF pentru fiecare poză. Dacă nu merge, pozele se publică oricum.
+          node scripts/pdf.js _site || echo "::warning::PDF-urile nu s-au putut face"
           touch _site/.nojekyll
 
       # Dacă GitHub Pages nu e pornit, pașii de mai jos sunt săriți fără eroare;

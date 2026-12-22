@@ -34,7 +34,7 @@ import org.json.JSONObject;
 
 /**
  * Aplicația Meteo ANM: deschide lista de capturi zilnice. Pozele descărcate apar
- * în Galerie (Imagini/Meteo ANM), iar ZIP-urile în Descărcări/Meteo ANM.
+ * în Galerie (Imagini/Meteo ANM), iar PDF-urile și ZIP-urile în Descărcări/Meteo ANM.
  */
 public class MainActivity extends Activity {
 
@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
                 String cale = u.getPath() == null ? "" : u.getPath();
-                if (GAZDA.equals(u.getHost()) && (cale.endsWith(".png") || cale.endsWith(".zip"))) {
+                if (GAZDA.equals(u.getHost()) && (cale.endsWith(".png") || cale.endsWith(".pdf") || cale.endsWith(".zip"))) {
                     descarca(u.toString(), URLUtil.guessFileName(u.toString(), null, null));
                     return true;
                 }
@@ -186,6 +186,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void descarca(String url, String nume) {
             runOnUiThread(() -> MainActivity.this.descarca(url, nume));
+        }
+
+        /** Pagina verifică prin existența acestei metode că aplicația știe să salveze și PDF-uri. */
+        @JavascriptInterface
+        public int versiune() {
+            return 2;
         }
     }
 

@@ -7,6 +7,7 @@
     "veghe": "node scripts/run-daily.js planifica arhiva",
     "capturi": "node scripts/run-daily.js captureaza arhiva",
     "test-capturi": "FARA_ASTEPTARE=1 FORTEAZA=1 node scripts/run-daily.js captureaza arhiva",
+    "test": "node --test test/*.test.js",
     "index": "node scripts/build-index.js arhiva"
   },
   "dependencies": {

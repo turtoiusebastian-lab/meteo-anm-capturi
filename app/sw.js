@@ -1,5 +1,5 @@
 // Păstrează aplicația și pozele deja văzute, ca să meargă și fără internet.
-const VERSIUNE = 'meteo-anm-v5';
+const VERSIUNE = 'meteo-anm-v6';
 const APLICATIE = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (e) => {
 
   // Restul (lista de zile, aplicația): întâi de pe internet, iar fără internet din memorie.
   e.respondWith(fetch(e.request).then((resp) => {
-    if (resp.ok && !url.pathname.endsWith('.zip')) {
+    if (resp.ok && !/\.(zip|pdf)$/.test(url.pathname)) {
       const copie = resp.clone(); caches.open(VERSIUNE).then((c) => c.put(e.request, copie));
     }
     return resp;
