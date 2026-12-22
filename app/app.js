@@ -80,12 +80,15 @@ function afiseazaMaiMulte() {
   }
 }
 
+let actualizatLa = null;
+
 async function incarca() {
   const stare = document.getElementById('stare');
   try {
     const r = await fetch(INDEX_URL, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const index = await r.json();
+    actualizatLa = index.actualizat || '';
     toateZilele = index.zile || [];
     stare.remove();
     if (!toateZilele.length) {
@@ -177,3 +180,19 @@ butonAplicatie.addEventListener('click', () => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 incarca();
+
+// Dacă aplicația a rămas deschisă (de ex. peste noapte), verificăm singuri dacă au apărut
+// poze noi: la fiecare 5 minute și de fiecare dată când fereastra redevine vizibilă.
+async function verificaPozeNoi() {
+  if (actualizatLa === null) return;
+  if (document.querySelector('dialog[open]')) return;
+  try {
+    const r = await fetch(INDEX_URL, { cache: 'no-store' });
+    if (!r.ok) return;
+    const index = await r.json();
+    if ((index.actualizat || '') !== actualizatLa) location.reload();
+  } catch (e) { /* fără internet: încercăm data viitoare */ }
+}
+setInterval(verificaPozeNoi, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verificaPozeNoi(); });
+window.addEventListener('focus', verificaPozeNoi);
