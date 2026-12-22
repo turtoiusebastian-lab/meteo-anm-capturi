@@ -44,9 +44,10 @@ Pe telefon, pozele apar în **Galerie** (Imagini/Meteo ANM), iar PDF-urile și Z
 Salvarea PDF-urilor pe telefon cere aplicația Android cu PDF (din 22 decembrie 2026); cea veche propune actualizarea.
 La fiecare construire, descărcarea e testată automat pe Windows și pe telefoane Android simulate (Android 9 și 14).
 
-Cheia de semnare Android se generează la fiecare construire. Dacă vreodată instalezi un APK mai nou,
-dezinstalează întâi versiunea veche. Ca să poți actualiza direct, pune o cheie fixă în secretele
-depozitului `ANDROID_KEYSTORE_B64` și `ANDROID_KEYSTORE_PASSWORD` (alias `meteoanm`).
+Aplicația Android e semnată cu o cheie fixă, ținută în secretele depozitului `ANDROID_KEYSTORE_B64` și
+`ANDROID_KEYSTORE_PASSWORD` (alias `meteoanm`), așa că versiunile noi se instalează direct peste cele vechi.
+Doar versiunile de dinainte de 1.0.7 trebuie dezinstalate o dată. Dacă secretele lipsesc, se generează o cheie
+nouă la fiecare construire și aplicația veche trebuie dezinstalată de fiecare dată.
 
 ## Configurare (o singură dată)
 

@@ -45,9 +45,11 @@ jobs:
           # Dacă depozitul are o cheie salvată (secretele ANDROID_KEYSTORE_*), o folosim,
           # ca versiunile noi să se instaleze peste cele vechi. Altfel generăm una nouă.
           if [ -n "$CHEIE_B64" ] && [ -n "$CHEIE_PAROLA_SECRET" ]; then
+            echo "Folosesc cheia fixă din secretele depozitului."
             echo "$CHEIE_B64" | base64 -d > "$RUNNER_TEMP/cheie.jks"
             echo "CHEIE_PAROLA=$CHEIE_PAROLA_SECRET" >> "$GITHUB_ENV"
           else
+            echo "::warning::Lipsesc secretele ANDROID_KEYSTORE_*: generez o cheie nouă, deci APK-ul nu se instalează peste cel vechi."
             PAROLA=$(openssl rand -hex 16)
             echo "::add-mask::$PAROLA"
             keytool -genkeypair -keystore "$RUNNER_TEMP/cheie.jks" -alias meteoanm -keyalg RSA -keysize 2048 \

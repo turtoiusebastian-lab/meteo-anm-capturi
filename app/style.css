@@ -57,8 +57,10 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px; }
 }
 .captura img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .captura .jos { padding: 8px 10px 0; }
-.captura .descarcari { display: flex; gap: 8px; padding: 8px 10px 10px; margin-top: auto; }
-.captura .descarcari .btn { flex: 1; text-align: center; padding-inline: 4px; white-space: nowrap; }
+.captura .descarcari { display: flex; padding: 8px 10px 10px; margin-top: auto; }
+.captura .descarcari .btn { flex: 1; text-align: center; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+/* margine, nu gap: Android 9 cu WebView vechi nu cunoaște gap */
+.captura .descarcari .btn + .btn { margin-left: 8px; }
 .captura .nume { font-weight: 600; font-size: .92rem; }
 .captura .ora { color: var(--gri); font-size: .8rem; }
 
