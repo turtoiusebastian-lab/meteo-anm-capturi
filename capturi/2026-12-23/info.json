@@ -1,0 +1,30 @@
+{
+  "zi": "2026-12-23",
+  "facutLa": "2026-12-23 04:40",
+  "statii": [
+    {
+      "statie": "ALEXANDRIA",
+      "fisier": "Alexandria.png",
+      "data": "23-12-2026",
+      "ora": "04:00"
+    },
+    {
+      "statie": "ROSIORII DE VEDE",
+      "fisier": "Rosiorii-de-Vede.png",
+      "data": "23-12-2026",
+      "ora": "04:00"
+    },
+    {
+      "statie": "VIDELE",
+      "fisier": "Videle.png",
+      "data": "23-12-2026",
+      "ora": "04:00"
+    },
+    {
+      "statie": "TURNU MAGURELE",
+      "fisier": "Turnu-Magurele.png",
+      "data": "23-12-2026",
+      "ora": "04:00"
+    }
+  ]
+}
