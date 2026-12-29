@@ -1,0 +1,51 @@
+name: Publică aplicația
+
+# Pune pe site aplicația (app/) și pozele (ramura "capturi"), cu PDF-urile și ZIP-urile lor.
+# O cheamă robotul după fiecare rundă de poze; pornește și când se schimbă aplicația.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', 'scripts/pdf.js', 'scripts/build-index.js', '.github/workflows/publica.yml']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicare
+  cancel-in-progress: false
+
+jobs:
+  publica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: capturi
+          path: arhiva
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pregătește site-ul
+        run: |
+          mkdir _site
+          cp -r app/. _site/
+          cp -r arhiva/capturi _site/capturi
+          node scripts/build-index.js _site
+          # Dacă un PDF nu se poate face, pozele se publică oricum.
+          node scripts/pdf.js _site || echo "::warning::PDF-urile nu s-au putut face"
+          touch _site/.nojekyll
+          du -sh _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

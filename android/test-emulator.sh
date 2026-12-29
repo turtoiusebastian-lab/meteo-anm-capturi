@@ -13,8 +13,8 @@ echo "Android API $API"
 
 SITE=https://turtoiusebastian-lab.github.io/meteo-anm-capturi
 for i in $(seq 1 30); do
-  curl -fsS "$SITE/capturi/index.json?t=$i" | grep -q '"numePdf"' && break
-  [ "$i" = 30 ] && { echo "EȘEC: site-ul publicat nu are PDF-uri"; exit 1; }
+  curl -fsS "$SITE/capturi/index.json?t=$i" | tr -d '\n' | grep -q '"poze".*"numePdf"' && break
+  [ "$i" = 30 ] && { echo "EȘEC: site-ul publicat nu are încă pozele în formatul nou"; exit 1; }
   sleep 10
 done
 
@@ -35,7 +35,7 @@ ruleaza() {
 
 eroare=0
 
-ruleaza ".captura a[download]" poza
+ruleaza "[data-baza=turnu] >> .captura a[download]" poza
 if [ "$API" -ge 29 ]; then
   POZE=$(adb shell content query --uri content://media/external/images/media --projection _display_name:relative_path | tr -d '\r')
 else
@@ -52,13 +52,13 @@ descarcari() {
   fi
 }
 
-ruleaza ".captura a.btn-pdf" pdf
+ruleaza "[data-baza=turnu] >> .captura a.btn-pdf" pdf
 PDFURI=$(descarcari)
 echo "PDF-uri găsite: $PDFURI"
 DATA='[0-9]{2}\.[0-9]{2}\.[0-9]{4}'
-if echo "$PDFURI" | grep -qE "Situatie Meteo [A-Za-z ]+ $DATA - $DATA\.pdf(,|$)"; then echo "OK PDF-ul e în Descărcări/Meteo ANM"; else echo "EȘEC: PDF-ul nu e în Descărcări"; eroare=1; fi
+if echo "$PDFURI" | grep -qE "Situatie Meteo [A-Za-z ]+ $DATA - $DATA( ora [0-9.]+)?\.pdf(,|$)"; then echo "OK PDF-ul e în Descărcări/Meteo ANM"; else echo "EȘEC: PDF-ul nu e în Descărcări"; eroare=1; fi
 
-ruleaza ".zi-antet a[download]" zip
+ruleaza "a.btn-zip" zip
 ZIPURI=$(descarcari)
 echo "Descărcări găsite: $ZIPURI"
 if echo "$ZIPURI" | grep -q "ANM_.*\.zip"; then echo "OK ZIP-ul e în Descărcări/Meteo ANM"; else echo "EȘEC: ZIP-ul nu e în Descărcări"; eroare=1; fi

@@ -22,33 +22,20 @@ body {
 }
 .logo { width: 44px; height: 44px; }
 h1 { margin: 0; font-size: 1.35rem; }
-.sub { margin: 2px 0 0; font-size: .9rem; opacity: .85; }
 #instaleaza { margin-left: auto; }
 
 main { max-width: 1200px; margin: 0 auto; padding: 20px; }
 .stare { color: var(--gri); text-align: center; padding: 40px 0; }
 
-.zi {
-  background: var(--card); border-radius: 12px; box-shadow: var(--umbra);
-  padding: 16px; margin-bottom: 20px;
-}
-.zi-antet {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
-}
-.zi-antet h2 { margin: 0; font-size: 1.15rem; }
-.zi-antet .detaliu { color: var(--gri); font-size: .88rem; }
-.zi-antet .btn { margin-left: auto; }
 .eticheta-azi {
   background: #e1f0ff; color: var(--albastru); font-size: .78rem; font-weight: 600;
   padding: 3px 8px; border-radius: 999px;
 }
 
-.grila { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 @media (max-width: 1000px) { .grila { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) {
   .grila { grid-template-columns: 1fr; }
-  .zi-antet .btn { margin-left: 0; width: 100%; text-align: center; }
-  .sub { display: none; }
 }
 
 .captura { border: 1px solid #dbe4ee; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
@@ -99,10 +86,6 @@ dialog.ajutor ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.55; }
 dialog.ajutor .nota { color: var(--gri); font-size: .86rem; margin: 0 0 16px; }
 .btn-mare { display: block; text-align: center; padding: 12px 16px; font-size: 1rem; margin-bottom: 8px; }
 dialog.ajutor hr { border: 0; border-top: 1px solid #e1e8ef; margin: 14px 0; }
-.eticheta-tarziu {
-  background: #fff1e0; color: #9a4b00; font-size: .78rem; font-weight: 600;
-  padding: 3px 8px; border-radius: 999px;
-}
 #mesaj {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
   max-width: calc(100vw - 32px); background: #1d2630; color: #fff; font-weight: 600;
@@ -116,4 +99,55 @@ dialog.ajutor hr { border: 0; border-top: 1px solid #e1e8ef; margin: 14px 0; }
   .viz-actiuni { flex-wrap: nowrap; }
   .viz-actiuni .btn { flex: 1 1 auto; text-align: center; padding-inline: 6px; }
   #viz-img { max-height: calc(96vh - 96px); }
+}
+
+/* Antet: baza și data */
+.antet { position: sticky; top: 0; z-index: 10; }
+.titlu { min-width: 0; }
+.data { margin: 3px 0 0; font-size: 1.02rem; }
+.data::first-letter { text-transform: uppercase; }
+.data .eticheta-azi { margin-left: 8px; }
+.btn-antet { background: rgba(255, 255, 255, .16); color: #fff; font-size: 1rem; padding: 10px 14px; white-space: nowrap; }
+
+.zile { display: flex; justify-content: center; margin-bottom: 18px; }
+.zile .btn { font-size: 1.2rem; line-height: 1; padding: 10px 16px; background: #fff; box-shadow: var(--umbra); }
+.zile .btn:disabled { opacity: .35; cursor: default; }
+.zile select {
+  font: inherit; color: inherit; margin: 0 8px; padding: 9px 12px; min-width: 0;
+  border: 0; border-radius: 8px; background: #fff; box-shadow: var(--umbra);
+}
+
+/* Ecranul principal */
+.baze { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.baza {
+  position: relative; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  background: var(--card); border: 2px solid transparent; border-radius: 14px; box-shadow: var(--umbra);
+  padding: 34px 56px 34px 26px;
+}
+.baza:hover, .baza:focus-visible { border-color: var(--albastru-deschis); outline: 0; }
+.baza-nume { display: block; font-size: 1.6rem; font-weight: 700; color: var(--albastru); }
+.baza-stare { display: block; margin-top: 8px; font-weight: 600; color: var(--gri); }
+.baza-stare.ok { color: #1c7a3d; }
+.baza-stare.lipsa { color: #a32020; }
+.sageata { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 2.2rem; color: #9fb3c6; }
+.toate { text-align: center; margin: 22px 0; }
+.toate .btn { background: #fff; box-shadow: var(--umbra); }
+
+/* Ecranul unei baze */
+main section { margin-bottom: 26px; }
+main h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.principala h2 { font-size: 1.5rem; color: var(--albastru); }
+.captura { background: var(--card); }
+.captura.mare .nume { font-size: 1.05rem; }
+.captura.mare .descarcari .btn { font-size: 1rem; padding-top: 12px; padding-bottom: 12px; }
+.nota-ora7 { background: #fff1e0; color: #7a3c00; border-radius: 10px; padding: 12px 16px; margin: 0 0 20px; }
+
+@media (max-width: 560px) {
+  main { padding: 16px 14px; }
+  .antet-interior { padding: 14px; }
+  .data { font-size: .95rem; }
+  .baze { grid-template-columns: 1fr; gap: 12px; }
+  .baza { padding: 22px 50px 22px 20px; }
+  .baza-nume { font-size: 1.35rem; }
+  #instaleaza { font-size: .8rem; padding: 8px 10px; }
 }

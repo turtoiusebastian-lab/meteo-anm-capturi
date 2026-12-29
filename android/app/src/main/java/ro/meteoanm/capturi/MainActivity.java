@@ -111,12 +111,9 @@ public class MainActivity extends Activity {
                 incarcare.setVisibility(View.GONE);
                 android.util.Log.i(Salvare.TAG, "Pagina încărcată: " + url);
                 if (testApasa != null) {
-                    String selector = testApasa;
+                    String[] selectoare = testApasa.split(" >> ");
                     testApasa = null;
-                    // Așteptăm să apară butonul (lista de poze se încarcă după pagină), apoi îl apăsăm.
-                    String js = "(function(){var e=document.querySelector(" + JSONObject.quote(selector) + ");"
-                            + "if(!e)return 'lipsa';e.click();return 'apasat';})()";
-                    apasaCandApare(js, 30);
+                    apasaCandApare(selectoare, 0, 30);
                 }
             }
 
@@ -142,11 +139,15 @@ public class MainActivity extends Activity {
         else incarca();
     }
 
-    /** Doar pentru teste: încearcă să apese butonul, o dată pe secundă, de cel mult "ramase" ori. */
-    private void apasaCandApare(String js, int ramase) {
+    /** Doar pentru teste: apasă butoanele pe rând; pe fiecare îl așteaptă cel mult "ramase" secunde. */
+    private void apasaCandApare(String[] selectoare, int i, int ramase) {
+        if (i >= selectoare.length) return;
+        String js = "(function(){var e=document.querySelector(" + JSONObject.quote(selectoare[i]) + ");"
+                + "if(!e)return 'lipsa';e.click();return 'apasat';})()";
         web.postDelayed(() -> web.evaluateJavascript(js, rezultat -> {
-            android.util.Log.i(Salvare.TAG, "Test apăsare: " + rezultat);
-            if (rezultat != null && rezultat.contains("lipsa") && ramase > 1) apasaCandApare(js, ramase - 1);
+            android.util.Log.i(Salvare.TAG, "Test apăsare " + selectoare[i] + ": " + rezultat);
+            if (rezultat == null || !rezultat.contains("lipsa")) apasaCandApare(selectoare, i + 1, 30);
+            else if (ramase > 1) apasaCandApare(selectoare, i, ramase - 1);
         }), 1000);
     }
 

@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const zlib = require('zlib');
-const { dataCuPuncte, titluPdf, pdfDinPng, adaugaPdfuri } = require('../scripts/pdf');
+const { dataCuPuncte, titluPdf, numePdf, pdfDinPng, adaugaPdfuri } = require('../scripts/pdf');
 
 function png(latime, inaltime, culoare = 2) {
   const canale = culoare === 6 ? 4 : 3;
@@ -29,6 +29,13 @@ test('titlul: Situatie Meteo + stația + ziua precedentă - ziua pozei', () => {
   assert.equal(titluPdf('ALEXANDRIA', '2026-12-30'), 'Situatie Meteo Alexandria 29.12.2026 - 30.12.2026');
   assert.equal(titluPdf('ROSIORII DE VEDE', '2026-12-30'), 'Situatie Meteo Rosiorii de Vede 29.12.2026 - 30.12.2026');
   assert.equal(titluPdf('VIDELE', '2026-12-30'), 'Situatie Meteo Videle 29.12.2026 - 30.12.2026');
+});
+
+test('doar pozele de la 07:00 (și cele vechi) au numele oficial', () => {
+  const p = (ora) => ({ statie: 'VIDELE', ora });
+  assert.equal(numePdf('2026-12-30', p('07:00')), 'Situatie Meteo Videle 29.12.2026 - 30.12.2026');
+  assert.equal(numePdf('2026-12-30', p('05:00')), 'Situatie Meteo Videle 29.12.2026 - 30.12.2026 ora 05.00');
+  assert.equal(numePdf('2026-12-28', p('04:00'), true), 'Situatie Meteo Videle 27.12.2026 - 28.12.2026');
 });
 
 test('ziua precedentă peste lună, an, an bisect și schimbarea orei', () => {
@@ -71,18 +78,20 @@ test('site-ul primește PDF-urile, iar o poză stricată nu le oprește pe celel
     fs.writeFileSync(path.join(folder, 'Videle.png'), png(16, 9).fisier);
     fs.writeFileSync(path.join(folder, 'Alexandria.png'), png(16, 9, 6).fisier);
     const index = path.join(site, 'capturi', 'index.json');
-    fs.writeFileSync(index, JSON.stringify({ actualizat: 'A', zile: [{ zi: '2027-01-01', statii: [
-      { statie: 'VIDELE', fisier: 'Videle.png' }, { statie: 'ALEXANDRIA', fisier: 'Alexandria.png' }] }] }));
+    fs.writeFileSync(index, JSON.stringify({ actualizat: 'A', zile: [{ zi: '2027-01-01', poze: [
+      { statie: 'VIDELE', ora: '07:00', fisier: 'Videle.png', principala: true },
+      { statie: 'ALEXANDRIA', ora: '07:00', fisier: 'Alexandria.png' }] }] }));
 
     const { facute, erori } = adaugaPdfuri(site);
     assert.equal(facute, 1);
     assert.equal(erori.length, 1);
     const nou = JSON.parse(fs.readFileSync(index, 'utf8'));
     assert.equal(nou.actualizat, 'A');
-    assert.equal(nou.zile[0].statii[0].pdf, 'Videle.pdf');
-    assert.equal(nou.zile[0].statii[0].numePdf, 'Situatie Meteo Videle 31.12.2026 - 01.01.2027.pdf');
-    assert.ok(!('pdf' in nou.zile[0].statii[1]));
+    assert.equal(nou.zile[0].poze[0].pdf, 'Videle.pdf');
+    assert.equal(nou.zile[0].poze[0].numePdf, 'Situatie Meteo Videle 31.12.2026 - 01.01.2027.pdf');
+    assert.ok(!('pdf' in nou.zile[0].poze[1]));
     assert.ok(fs.existsSync(path.join(folder, 'Videle.pdf')));
+    assert.ok(fs.existsSync(path.join(folder, nou.zile[0].zip)));
   } finally { fs.rmSync(site, { recursive: true, force: true }); }
 });
 

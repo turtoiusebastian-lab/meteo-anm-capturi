@@ -1,12 +1,15 @@
 // Face câte un PDF pentru fiecare poză din site, la fiecare publicare:
 //   node scripts/pdf.js <folder-site>
 // Citește <folder-site>/capturi/index.json, pune lângă fiecare poză PDF-ul ei și scrie
-// în index.json, la fiecare stație, câmpurile "pdf" (fișierul) și "numePdf" (numele la descărcare).
+// în index.json, la fiecare poză, câmpurile "pdf" (fișierul) și "numePdf" (numele la descărcare).
+// Face și câte un ZIP pe zi, cu poza principală a fiecărei baze.
 //
 // PDF-urile nu se țin în arhivă (ramura "capturi"): se refac din poze, deci apar și la zilele vechi.
 // Dacă un PDF nu se poate face, poza se publică oricum, doar fără butonul de PDF.
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
+const { ORA_PRINCIPALA, oraDin } = require('./program');
 
 // Cum apare numele stației în titlu (fără diacritice, ca pe site-ul ANM).
 const NUME_IN_TITLU = {
@@ -35,6 +38,12 @@ function titluPdf(statie, zi) {
   const nume = NUME_IN_TITLU[statie];
   if (!nume) throw new Error('Stație necunoscută: ' + statie);
   return `Situatie Meteo ${nume} ${dataCuPuncte(zi, -1)} - ${dataCuPuncte(zi)}`;
+}
+
+// Pozele de la 07:00 au numele oficial; la celelalte ore adăugăm ora, ca să nu se încurce.
+function numePdf(zi, poza, vechi) {
+  const oficial = vechi || oraDin(poza.ora) === ORA_PRINCIPALA;
+  return titluPdf(poza.statie, zi) + (oficial ? '' : ` ora ${poza.ora.replace(':', '.')}`);
 }
 
 // Scoate din PNG dimensiunile și pixelii comprimați. PDF-ul folosește aceeași compresie,
@@ -108,11 +117,11 @@ function adaugaPdfuri(site) {
   const index = JSON.parse(fs.readFileSync(caleIndex, 'utf8'));
   const rezultat = { facute: 0, erori: [] };
   for (const zi of index.zile || []) {
-    for (const s of zi.statii) {
+    for (const s of zi.poze) {
       delete s.pdf;
       delete s.numePdf;
       try {
-        const titlu = titluPdf(s.statie, zi.zi);
+        const titlu = numePdf(zi.zi, s, zi.vechi);
         const folder = path.join(capturi, zi.zi);
         const fisier = s.fisier.replace(/\.png$/i, '') + '.pdf';
         fs.writeFileSync(path.join(folder, fisier), pdfDinPng(fs.readFileSync(path.join(folder, s.fisier)), titlu));
@@ -123,6 +132,17 @@ function adaugaPdfuri(site) {
         rezultat.erori.push(`${zi.zi} ${s.statie}: ${e.message}`);
       }
     }
+    delete zi.zip;
+    try {
+      const folder = path.join(capturi, zi.zi);
+      const principale = zi.poze.filter((p) => p.principala).map((p) => path.join(folder, p.fisier));
+      const zip = `ANM_${zi.zi}.zip`;
+      fs.rmSync(path.join(folder, zip), { force: true });
+      if (principale.length) {
+        execFileSync('zip', ['-q', '-0', '-j', path.join(folder, zip), ...principale]);
+        zi.zip = zip;
+      }
+    } catch (e) { rezultat.erori.push(`${zi.zi} ZIP: ${e.message}`); }
   }
   fs.writeFileSync(caleIndex, JSON.stringify(index, null, 2));
   return rezultat;
@@ -131,6 +151,6 @@ function adaugaPdfuri(site) {
 if (require.main === module) {
   const { facute, erori } = adaugaPdfuri(path.resolve(process.argv[2] || '_site'));
   console.log(`PDF-uri făcute: ${facute}`);
-  for (const e of erori) console.log(`::warning::PDF lipsă – ${e}`);
+  for (const e of erori) console.log(`::warning::Fișier lipsă – ${e}`);
 }
-module.exports = { dataCuPuncte, titluPdf, pdfDinPng, adaugaPdfuri };
+module.exports = { dataCuPuncte, titluPdf, numePdf, pdfDinPng, adaugaPdfuri };

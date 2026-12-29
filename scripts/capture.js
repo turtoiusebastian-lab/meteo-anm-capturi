@@ -116,38 +116,67 @@ async function capteazaInPagina(page, statie, folder) {
       const r = li.getBoundingClientRect();
       if (r.width > 0 && r.left >= stanga - 5 && (!primul || r.left < primul.left)) primul = { id: li.id, left: r.left };
     }
-    return primul && primul.id;
+    if (!primul) return null;
+    const m = document.getElementById(primul.id).textContent.match(/(\d{2}-\d{2}-\d{4})\s*ora\s*(\d{2}:\d{2})/);
+    return { id: primul.id, data: m && m[1], ora: m && m[2] };
   });
-  if (primulCard !== statie.id) throw new Error(`Primul card este „${primulCard}”, nu „${statie.id}”`);
+  if (!primulCard || primulCard.id !== statie.id) throw new Error(`Primul card este „${primulCard && primulCard.id}”, nu „${statie.id}”`);
+  // Ora trebuie să fie aceeași pe hartă și pe card, altfel poza ar fi înșelătoare.
+  if (!rezultat.ora || primulCard.ora !== rezultat.ora || primulCard.data !== rezultat.data) {
+    throw new Error(`Harta arată ${rezultat.data} ${rezultat.ora}, iar cardul ${primulCard.data} ${primulCard.ora}`);
+  }
 
   const fisier = path.join(folder, `${statie.fisier}.png`);
   await page.screenshot({ path: fisier });
   return { statie: statie.nume, fisier: path.basename(fisier), data: rezultat.data, ora: rezultat.ora };
 }
 
-// Face capturile pentru toate stațiile în folderul dat. Întoarce detaliile fiecărei capturi.
-async function captureazaToate(folder) {
+const cuLimita = (promisiune, ms, mesaj) => {
+  let t;
+  return Promise.race([promisiune, new Promise((_, nu) => { t = setTimeout(() => nu(new Error(mesaj)), ms); })])
+    .finally(() => clearTimeout(t));
+};
+
+// Face capturile pentru stațiile date. Fiecare stație e independentă: dacă una nu merge
+// (de ex. ANM nu a publicat-o), celelalte se păstrează.
+// Întoarce [{ statie, fisier, data, ora }] doar pentru cele reușite.
+async function captureazaStatii(statii, folder) {
   fs.mkdirSync(folder, { recursive: true });
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const rezultate = [];
-  try {
-    for (const s of STATII) {
-      let ultimaEroare;
-      for (let incercare = 1; incercare <= 3; incercare++) {
-        try { rezultate.push(await capteazaStatie(browser, s, folder)); ultimaEroare = null; break; }
-        catch (e) { ultimaEroare = e; console.error(`[${s.nume}] încercarea ${incercare} a eșuat: ${e.message}`); }
+  for (const s of statii) {
+    for (let incercare = 1; incercare <= 2; incercare++) {
+      let browser;
+      try {
+        browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+        const r = await cuLimita(capteazaStatie(browser, s, folder), 150000, 'Captura a durat prea mult');
+        rezultate.push(r);
+        console.log('OK', JSON.stringify(r));
+        break;
+      } catch (e) {
+        console.error(`[${s.nume}] încercarea ${incercare} a eșuat: ${e.message}`);
+      } finally {
+        if (browser) await cuLimita(browser.close(), 15000, 'închidere').catch(() => {});
       }
-      if (ultimaEroare) throw ultimaEroare;
-      console.log('OK', JSON.stringify(rezultate[rezultate.length - 1]));
     }
-  } finally { await browser.close(); }
+  }
   return rezultate;
 }
 
-if (require.main === module) {
-  const folder = process.argv[2] || 'out';
-  captureazaToate(folder)
-    .then((r) => fs.writeFileSync(path.join(folder, 'info.json'), JSON.stringify(r, null, 2)))
-    .catch((e) => { console.error(e); process.exit(1); });
+// Ce oră arată acum ANM pentru fiecare stație: { 'VIDELE': { data: '29-12-2026', ora: '07:00' }, ... }.
+// O stație lipsește din rezultat dacă ANM nu a publicat-o. Aruncă eroare dacă lista nu se poate citi.
+async function orePublicate() {
+  const r = await fetch(`${URL_ANM}wp-content/plugins/meteo/json/situatia-meteo.php?zoom=3&_=${Date.now()}`,
+    { signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const ore = {};
+  for (const { properties: p } of (await r.json()).features) {
+    const m = /(\d{2}-\d{2}-\d{4})&nbsp;ora&nbsp;(\d{2}:\d{2})/.exec(p.actualizat);
+    if (m && STATII.some((s) => s.nume === p.nume)) ore[p.nume] = { data: m[1], ora: m[2] };
+  }
+  return ore;
 }
-module.exports = { STATII, captureazaToate };
+
+if (require.main === module) {
+  captureazaStatii(STATII, process.argv[2] || 'out').then((r) => process.exit(r.length === STATII.length ? 0 : 1));
+}
+module.exports = { STATII, captureazaStatii, orePublicate };

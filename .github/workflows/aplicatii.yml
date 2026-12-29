@@ -5,7 +5,7 @@ name: Aplicații Android și Windows
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'desktop/**', 'app/**', 'scripts/pdf.js', 'test/**', '.github/workflows/aplicatii.yml']
+    paths: ['android/**', 'desktop/**', 'app/**', 'scripts/**', 'test/**', '.github/workflows/aplicatii.yml']
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Numele, pagina și conținutul PDF-urilor.
+  # Programul robotului, PDF-urile și arhiva.
   pdf:
     runs-on: ubuntu-latest
     steps:
@@ -139,7 +139,7 @@ jobs:
         if: always()
         with:
           name: rezultat-windows
-          path: desktop/test/rezultat-desktop.png
+          path: desktop/test/rezultat-desktop*.png
           if-no-files-found: ignore
 
       - name: Construiește programul de instalare

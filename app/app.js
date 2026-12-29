@@ -1,29 +1,34 @@
-// Aplicația: citește lista de zile și arată cele 4 capturi pentru fiecare zi.
+// Aplicația: ecranul principal cu cele 4 baze, apoi pozele bazei alese, pe ore.
+// Adrese: #/2026-12-30 (bazele într-o zi) și #/2026-12-30/videle (pozele unei baze).
 const INDEX_URL = 'capturi/index.json';
-const ZILE_PE_PAGINA = 7;
+const ORA_PRINCIPALA = '07:00';
 
-const NUME_FRUMOASE = {
-  'ALEXANDRIA': 'Alexandria',
-  'ROSIORII DE VEDE': 'Roșiorii de Vede',
-  'VIDELE': 'Videle',
-  'TURNU MAGURELE': 'Turnu Măgurele',
-};
+const BAZE = [
+  { id: 'alexandria', statie: 'ALEXANDRIA', nume: 'Alexandria' },
+  { id: 'rosiori', statie: 'ROSIORII DE VEDE', nume: 'Roșiorii de Vede' },
+  { id: 'videle', statie: 'VIDELE', nume: 'Videle' },
+  { id: 'turnu', statie: 'TURNU MAGURELE', nume: 'Turnu Măgurele' },
+];
 const LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie',
   'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 const ZILE_SAPT = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
 
 const continut = document.getElementById('continut');
 let toateZilele = [];
-let afisate = 0;
+
+const numeBaza = (statie) => (BAZE.find((b) => b.statie === statie) || { nume: statie }).nume;
 
 function dataFrumoasa(zi) {
   const [a, l, z] = zi.split('-').map(Number);
-  const d = new Date(a, l - 1, z);
-  return `${ZILE_SAPT[d.getDay()]}, ${z} ${LUNI[l - 1]} ${a}`;
+  return `${ZILE_SAPT[new Date(a, l - 1, z).getDay()]}, ${z} ${LUNI[l - 1]} ${a}`;
 }
 
-function aziBucuresti() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest' }).format(new Date());
+function acumBucuresti() {
+  const f = (limba, optiuni) => new Intl.DateTimeFormat(limba, { timeZone: 'Europe/Bucharest', ...optiuni }).format(new Date());
+  return {
+    zi: f('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+    ora: f('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }),
+  };
 }
 
 function el(tag, attrs = {}, ...copii) {
@@ -33,91 +38,177 @@ function el(tag, attrs = {}, ...copii) {
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
   }
-  for (const c of copii) e.append(c);
+  for (const c of copii.flat()) if (c) e.append(c);
   return e;
 }
 
-function numeDescarcare(zi, statie) {
-  return `ANM_${zi}_${statie.fisier}`;
+// Înlocuiește conținutul (replaceChildren nu există în WebView-ul vechi din Android 9).
+function pune(parinte, ...copii) {
+  parinte.textContent = '';
+  for (const c of copii) if (c) parinte.append(c);
 }
 
-function cardZi(zi) {
+const pozeleBazei = (zi, baza) => zi.poze.filter((p) => p.statie === baza.statie)
+  .sort((a, b) => (a.ora + a.facutLa).localeCompare(b.ora + b.facutLa));
+
+function numePoza(zi, p) {
+  return `ANM_${zi.zi}_${p.fisier}`;
+}
+
+// Fereastra în care pot apărea poze de la 07:00 se închide la 08:25.
+function asteptamOra7(zi) {
+  const acum = acumBucuresti();
+  return zi.zi === acum.zi && acum.ora < '08:25';
+}
+
+function stareaBazei(zi, poze) {
+  const la7 = poze.filter((p) => p.ora === ORA_PRINCIPALA).length;
+  if (la7) return { tip: 'ok', text: `Ora 07:00 ✓ ${la7 === 1 ? 'o poză' : la7 + ' poze'}` };
+  if (zi.vechi && poze.length) return { tip: 'vechi', text: `Poză de la ora ${poze[0].ora}` };
+  if (asteptamOra7(zi)) return { tip: 'astept', text: 'Se așteaptă ora 07:00' };
+  return { tip: 'lipsa', text: 'Fără poză de la ora 07:00' };
+}
+
+// --- Navigare ---
+
+let pasi = 0;   // câte ecrane am deschis de la pornire, ca "Înapoi" să nu iasă din aplicație
+function mergiLa(zi, baza, inLoc = false) {
+  const adresa = `#/${zi}${baza ? '/' + baza : ''}`;
+  if (inLoc) { history.replaceState(null, '', adresa); afiseaza(); } else { pasi++; location.hash = adresa; }
+}
+document.getElementById('inapoi').addEventListener('click', () => {
+  if (pasi > 0) { pasi--; history.back(); } else mergiLa(ecran().zi.zi, null, true);
+});
+window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); afiseaza(); window.scrollTo(0, 0); });
+
+function ecran() {
+  const [, zi, baza] = location.hash.split('/');
+  return {
+    zi: toateZilele.find((z) => z.zi === zi) || toateZilele[0],
+    baza: BAZE.find((b) => b.id === baza),
+  };
+}
+
+function afiseaza() {
+  if (!toateZilele.length) return;
+  const { zi, baza } = ecran();
+  document.getElementById('inapoi').hidden = !baza;
+  document.getElementById('logo').hidden = !!baza;
+  document.getElementById('titlu').textContent = baza ? baza.nume : 'Meteo ANM';
+  const eAzi = zi.zi === acumBucuresti().zi;
+  pune(document.getElementById('data'), dataFrumoasa(zi.zi), eAzi && el('span', { class: 'eticheta-azi' }, 'Azi'));
+  pune(continut, alegeZiua(zi, baza), ...(baza ? ecranBaza(zi, baza) : ecranBaze(zi)));
+}
+
+function alegeZiua(zi, baza) {
+  const i = toateZilele.indexOf(zi);
+  const buton = (text, tinta, eticheta) => {
+    const b = el('button', { class: 'btn btn-gri', 'aria-label': eticheta, onclick: () => mergiLa(tinta.zi, baza && baza.id, true) }, text);
+    if (!tinta) b.disabled = true;
+    return b;
+  };
+  const lista = el('select', { 'aria-label': 'Alege ziua', onchange: (e) => mergiLa(e.target.value, baza && baza.id, true) },
+    toateZilele.map((z) => el('option', { value: z.zi }, dataFrumoasa(z.zi))));
+  lista.value = zi.zi;
+  return el('nav', { class: 'zile' },
+    buton('‹', toateZilele[i + 1], 'Ziua dinainte'), lista, buton('›', toateZilele[i - 1], 'Ziua următoare'));
+}
+
+// --- Ecranul principal: cele 4 baze ---
+
+function ecranBaze(zi) {
+  return [
+    el('div', { class: 'baze' }, BAZE.map((b) => {
+      const stare = stareaBazei(zi, pozeleBazei(zi, b));
+      return el('button', { class: 'baza', 'data-baza': b.id, onclick: () => mergiLa(zi.zi, b.id) },
+        el('span', { class: 'baza-nume' }, b.nume),
+        el('span', { class: 'baza-stare ' + stare.tip }, stare.text),
+        el('span', { class: 'sageata', 'aria-hidden': 'true' }, '›'));
+    })),
+    zi.zip && el('p', { class: 'toate' }, el('a', { class: 'btn btn-gri btn-zip', href: `capturi/${zi.zi}/${zi.zip}`, download: zi.zip },
+      'Descarcă pozele tuturor bazelor (ZIP)')),
+  ].filter(Boolean);
+}
+
+// --- Ecranul unei baze: ora 07:00 mare, apoi celelalte ---
+
+function butoane(zi, p, mic) {
   const baza = `capturi/${zi.zi}/`;
-  const antet = el('div', { class: 'zi-antet' },
-    el('h2', {}, dataFrumoasa(zi.zi)));
-  if (zi.zi === aziBucuresti()) antet.append(el('span', { class: 'eticheta-azi' }, 'Azi'));
-  const ora = zi.statii[0] && zi.statii[0].ora;
-  antet.append(el('span', { class: 'detaliu' }, `date ANM de la ora ${ora || '?'}`));
-  // Poza trebuie făcută cel târziu la 05:00; dacă robotul a întârziat, spunem clar.
-  const oraFacut = zi.facutLa ? zi.facutLa.slice(11, 16) : '';
-  if (oraFacut && oraFacut > '05:00') {
-    antet.append(el('span', { class: 'eticheta-tarziu' }, `făcută târziu, la ${oraFacut}`));
-  }
-  antet.append(el('a', { class: 'btn', href: `${baza}ANM_${zi.zi}.zip`, download: `ANM_${zi.zi}.zip` }, 'Descarcă toate 4 (ZIP)'));
-
-  const grila = el('div', { class: 'grila' });
-  for (const s of zi.statii) {
-    const src = baza + s.fisier;
-    const nume = NUME_FRUMOASE[s.statie] || s.statie;
-    const img = el('img', { src, alt: `Situația meteo ${nume}, ${s.data} ora ${s.ora}`, loading: 'lazy' });
-    grila.append(el('div', { class: 'captura' },
-      el('button', { class: 'miniatura', title: 'Vezi mare', onclick: () => deschide(zi, s, nume) }, img),
-      el('div', { class: 'jos' },
-        el('div', { class: 'nume' }, nume), el('div', { class: 'ora' }, `${s.data} ora ${s.ora}`)),
-      el('div', { class: 'descarcari' },
-        el('a', { class: 'btn btn-mic', href: src, download: numeDescarcare(zi.zi, s) }, 'Descarcă poza'),
-        ...(s.pdf ? [el('a', { class: 'btn btn-mic btn-pdf', href: baza + s.pdf, download: s.numePdf, title: s.numePdf }, 'Descarcă PDF')] : []))));
-  }
-  return el('section', { class: 'zi' }, antet, grila);
+  const clasa = mic ? 'btn btn-mic' : 'btn';
+  return el('div', { class: 'descarcari' },
+    el('a', { class: clasa, href: baza + p.fisier, download: numePoza(zi, p) }, 'Descarcă poza'),
+    p.pdf && el('a', { class: clasa + ' btn-pdf', href: baza + p.pdf, download: p.numePdf, title: p.numePdf }, 'Descarcă PDF'));
 }
 
-function afiseazaMaiMulte() {
-  const buton = document.querySelector('.mai-multe');
-  if (buton) buton.remove();
-  const urmatoarele = toateZilele.slice(afisate, afisate + ZILE_PE_PAGINA);
-  for (const zi of urmatoarele) continut.append(cardZi(zi));
-  afisate += urmatoarele.length;
-  if (afisate < toateZilele.length) {
-    continut.append(el('button', { class: 'btn btn-gri mai-multe', onclick: afiseazaMaiMulte }, 'Arată zilele mai vechi'));
+function captura(zi, p, titlu, mare) {
+  return el('div', { class: mare ? 'captura mare' : 'captura' },
+    el('button', { class: 'miniatura', title: 'Vezi mare', onclick: () => deschide(zi, p) },
+      el('img', { src: `capturi/${zi.zi}/${p.fisier}`, alt: `${numeBaza(p.statie)}, ${p.data} ora ${p.ora}`, loading: 'lazy' })),
+    el('div', { class: 'jos' },
+      el('div', { class: 'nume' }, titlu),
+      el('div', { class: 'ora' }, `făcută la ${p.facutLa}`)),
+    butoane(zi, p, !mare));
+}
+
+function ecranBaza(zi, baza) {
+  const poze = pozeleBazei(zi, baza);
+  const laOra7 = poze.filter((p) => p.ora === ORA_PRINCIPALA);
+  const principala = laOra7[0] || poze.find((p) => p.principala && (zi.vechi || p.ora > ORA_PRINCIPALA));
+  const sectiuni = [];
+
+  if (!laOra7.length && !zi.vechi) {
+    sectiuni.push(el('p', { class: 'nota-ora7' }, asteptamOra7(zi)
+      ? 'Poza de la ora 07:00 nu a apărut încă. ANM publică datele la câteva minute după 07:00.'
+      : `Nu există poză de la ora 07:00: ANM nu a publicat ${baza.nume} la ora aceea sau robotul nu a putut face poza.`));
   }
+  if (principala) {
+    sectiuni.push(el('section', { class: 'principala' },
+      el('h2', {}, `Ora ${principala.ora}`), captura(zi, principala, `${baza.nume}, ora ${principala.ora}`, true)));
+  }
+  if (laOra7.length > 1) {
+    sectiuni.push(el('section', {}, el('h2', {}, 'Alte poze de la ora 07:00'),
+      el('div', { class: 'grila' }, laOra7.slice(1).map((p, i) => captura(zi, p, `Ora 07:00, poza ${i + 2}`)))));
+  }
+  const altele = poze.filter((p) => p !== principala && p.ora !== ORA_PRINCIPALA);
+  if (altele.length) {
+    sectiuni.push(el('section', {}, el('h2', {}, 'Celelalte ore'),
+      el('div', { class: 'grila' }, altele.map((p) => captura(zi, p, `Ora ${p.ora}`)))));
+  }
+  if (!poze.length) sectiuni.push(el('p', { class: 'stare' }, 'Nu există poze pentru această zi.'));
+  return sectiuni;
 }
 
 let actualizatLa = null;
 
 async function incarca() {
-  const stare = document.getElementById('stare');
   try {
     const r = await fetch(INDEX_URL, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const index = await r.json();
     actualizatLa = index.actualizat || '';
     toateZilele = index.zile || [];
-    stare.remove();
-    if (!toateZilele.length) {
-      continut.append(el('p', { class: 'stare' }, 'Încă nu există capturi. Robotul le face în fiecare dimineață, până la ora 05:00.'));
-      return;
-    }
-    afiseazaMaiMulte();
+    if (toateZilele.length) afiseaza();
+    else pune(continut, el('p', { class: 'stare' }, 'Încă nu există poze. Robotul le face în fiecare noapte.'));
   } catch (e) {
-    stare.textContent = 'Nu am putut încărca lista de capturi. Verifică conexiunea la internet și încearcă din nou.';
+    pune(continut, el('p', { class: 'stare' }, 'Nu am putut încărca pozele. Verifică internetul și încearcă din nou.'));
     console.error(e);
   }
 }
 
 // Vizualizare mare
 const dialog = document.getElementById('vizualizare');
-function deschide(zi, s, nume) {
+function deschide(zi, p) {
   const baza = `capturi/${zi.zi}/`;
-  document.getElementById('viz-img').src = baza + s.fisier;
-  document.getElementById('viz-titlu').textContent = `${nume} · ${dataFrumoasa(zi.zi)}`;
+  document.getElementById('viz-img').src = baza + p.fisier;
+  document.getElementById('viz-titlu').textContent = `${numeBaza(p.statie)} · ora ${p.ora} · ${dataFrumoasa(zi.zi)}`;
   const poza = document.getElementById('viz-descarca');
-  poza.href = baza + s.fisier;
-  poza.setAttribute('download', numeDescarcare(zi.zi, s));
+  poza.href = baza + p.fisier;
+  poza.setAttribute('download', numePoza(zi, p));
   const pdf = document.getElementById('viz-descarca-pdf');
-  pdf.hidden = !s.pdf;
-  if (s.pdf) {
-    pdf.href = baza + s.pdf;
-    pdf.setAttribute('download', s.numePdf);
+  pdf.hidden = !p.pdf;
+  if (p.pdf) {
+    pdf.href = baza + p.pdf;
+    pdf.setAttribute('download', p.numePdf);
   }
   dialog.showModal();
 }
@@ -214,7 +305,7 @@ async function verificaPozeNoi() {
     const r = await fetch(INDEX_URL, { cache: 'no-store' });
     if (!r.ok) return;
     const index = await r.json();
-    if ((index.actualizat || '') !== actualizatLa) location.reload();
+    if ((index.actualizat || '') !== actualizatLa) location.reload();   // adresa păstrează ecranul deschis
   } catch (e) { /* fără internet: încercăm data viitoare */ }
 }
 setInterval(verificaPozeNoi, 5 * 60 * 1000);
