@@ -1,0 +1,38 @@
+{
+  "zi": "2026-12-28",
+  "vechi": true,
+  "poze": [
+    {
+      "statie": "ALEXANDRIA",
+      "fisier": "Alexandria.png",
+      "data": "28-12-2026",
+      "ora": "04:00",
+      "facutLa": "04:40",
+      "principala": true
+    },
+    {
+      "statie": "ROSIORII DE VEDE",
+      "fisier": "Rosiorii-de-Vede.png",
+      "data": "28-12-2026",
+      "ora": "04:00",
+      "facutLa": "04:40",
+      "principala": true
+    },
+    {
+      "statie": "VIDELE",
+      "fisier": "Videle.png",
+      "data": "28-12-2026",
+      "ora": "04:00",
+      "facutLa": "04:40",
+      "principala": true
+    },
+    {
+      "statie": "TURNU MAGURELE",
+      "fisier": "Turnu-Magurele.png",
+      "data": "28-12-2026",
+      "ora": "04:00",
+      "facutLa": "04:40",
+      "principala": true
+    }
+  ]
+}

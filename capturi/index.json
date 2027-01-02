@@ -1,0 +1,1429 @@
+{
+  "actualizat": "2027-01-02T05:32:55.001Z",
+  "zile": [
+    {
+      "zi": "2027-01-02",
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0200_1.png",
+          "data": "02-01-2027",
+          "ora": "02:00",
+          "facutLa": "02:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0200_1.png",
+          "data": "02-01-2027",
+          "ora": "02:00",
+          "facutLa": "02:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0200_1.png",
+          "data": "02-01-2027",
+          "ora": "02:00",
+          "facutLa": "02:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0200_1.png",
+          "data": "02-01-2027",
+          "ora": "02:00",
+          "facutLa": "02:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0300_1.png",
+          "data": "02-01-2027",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0300_1.png",
+          "data": "02-01-2027",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0300_1.png",
+          "data": "02-01-2027",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0300_1.png",
+          "data": "02-01-2027",
+          "ora": "03:00",
+          "facutLa": "03:05"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0400_1.png",
+          "data": "02-01-2027",
+          "ora": "04:00",
+          "facutLa": "04:02"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0400_1.png",
+          "data": "02-01-2027",
+          "ora": "04:00",
+          "facutLa": "04:02"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0400_1.png",
+          "data": "02-01-2027",
+          "ora": "04:00",
+          "facutLa": "04:02"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0400_1.png",
+          "data": "02-01-2027",
+          "ora": "04:00",
+          "facutLa": "04:02"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0500_1.png",
+          "data": "02-01-2027",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0500_1.png",
+          "data": "02-01-2027",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0500_1.png",
+          "data": "02-01-2027",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0500_1.png",
+          "data": "02-01-2027",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0600_1.png",
+          "data": "02-01-2027",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0600_1.png",
+          "data": "02-01-2027",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0600_1.png",
+          "data": "02-01-2027",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0600_1.png",
+          "data": "02-01-2027",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_1.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_1.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_1.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_1.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_2.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:13"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_2.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:13"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_2.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:13"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_2.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:13"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_3.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:23"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_3.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:23"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_3.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:23"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_3.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:23"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_4.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:32"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_4.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:32"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_4.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:32"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_4.png",
+          "data": "02-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:32"
+        }
+      ]
+    },
+    {
+      "zi": "2027-01-01",
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0200_1.png",
+          "data": "01-01-2027",
+          "ora": "02:00",
+          "facutLa": "02:02"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0200_1.png",
+          "data": "01-01-2027",
+          "ora": "02:00",
+          "facutLa": "02:02"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0200_1.png",
+          "data": "01-01-2027",
+          "ora": "02:00",
+          "facutLa": "02:02"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0200_1.png",
+          "data": "01-01-2027",
+          "ora": "02:00",
+          "facutLa": "02:02"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0300_1.png",
+          "data": "01-01-2027",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0300_1.png",
+          "data": "01-01-2027",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0300_1.png",
+          "data": "01-01-2027",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0300_1.png",
+          "data": "01-01-2027",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0400_1.png",
+          "data": "01-01-2027",
+          "ora": "04:00",
+          "facutLa": "04:04"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0400_1.png",
+          "data": "01-01-2027",
+          "ora": "04:00",
+          "facutLa": "04:04"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0400_1.png",
+          "data": "01-01-2027",
+          "ora": "04:00",
+          "facutLa": "04:04"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0400_1.png",
+          "data": "01-01-2027",
+          "ora": "04:00",
+          "facutLa": "04:04"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0500_1.png",
+          "data": "01-01-2027",
+          "ora": "05:00",
+          "facutLa": "05:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0500_1.png",
+          "data": "01-01-2027",
+          "ora": "05:00",
+          "facutLa": "05:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0500_1.png",
+          "data": "01-01-2027",
+          "ora": "05:00",
+          "facutLa": "05:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0500_1.png",
+          "data": "01-01-2027",
+          "ora": "05:00",
+          "facutLa": "05:03"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0600_1.png",
+          "data": "01-01-2027",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0600_1.png",
+          "data": "01-01-2027",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0600_1.png",
+          "data": "01-01-2027",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0600_1.png",
+          "data": "01-01-2027",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_1.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:02",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_1.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:02",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_1.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:02",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_1.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:02",
+          "principala": true
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_2.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:11"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_2.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:11"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_2.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:11"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_2.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:11"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_3.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:21"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_3.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:21"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_3.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:21"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_3.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:21"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_4.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:31"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_4.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:31"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_4.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:31"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_4.png",
+          "data": "01-01-2027",
+          "ora": "07:00",
+          "facutLa": "07:31"
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-31",
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0200_1.png",
+          "data": "31-12-2026",
+          "ora": "02:00",
+          "facutLa": "02:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0200_1.png",
+          "data": "31-12-2026",
+          "ora": "02:00",
+          "facutLa": "02:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0200_1.png",
+          "data": "31-12-2026",
+          "ora": "02:00",
+          "facutLa": "02:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0200_1.png",
+          "data": "31-12-2026",
+          "ora": "02:00",
+          "facutLa": "02:03"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0300_1.png",
+          "data": "31-12-2026",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0300_1.png",
+          "data": "31-12-2026",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0300_1.png",
+          "data": "31-12-2026",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0300_1.png",
+          "data": "31-12-2026",
+          "ora": "03:00",
+          "facutLa": "03:03"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0400_1.png",
+          "data": "31-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0400_1.png",
+          "data": "31-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0400_1.png",
+          "data": "31-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0400_1.png",
+          "data": "31-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0500_1.png",
+          "data": "31-12-2026",
+          "ora": "05:00",
+          "facutLa": "05:02"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0500_1.png",
+          "data": "31-12-2026",
+          "ora": "05:00",
+          "facutLa": "05:02"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0500_1.png",
+          "data": "31-12-2026",
+          "ora": "05:00",
+          "facutLa": "05:02"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0500_1.png",
+          "data": "31-12-2026",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0600_1.png",
+          "data": "31-12-2026",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0600_1.png",
+          "data": "31-12-2026",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0600_1.png",
+          "data": "31-12-2026",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0600_1.png",
+          "data": "31-12-2026",
+          "ora": "06:00",
+          "facutLa": "06:03"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_1.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_1.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_1.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_1.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_2.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:12"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_2.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:12"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_2.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:12"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_2.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:12"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_3.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:21"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_3.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:21"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_3.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:21"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_3.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:21"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_4.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:31"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_4.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:31"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_4.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:31"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_4.png",
+          "data": "31-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:31"
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-30",
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0200_1.png",
+          "data": "30-12-2026",
+          "ora": "02:00",
+          "facutLa": "02:04"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0200_1.png",
+          "data": "30-12-2026",
+          "ora": "02:00",
+          "facutLa": "02:04"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0200_1.png",
+          "data": "30-12-2026",
+          "ora": "02:00",
+          "facutLa": "02:04"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0200_1.png",
+          "data": "30-12-2026",
+          "ora": "02:00",
+          "facutLa": "02:04"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0300_1.png",
+          "data": "30-12-2026",
+          "ora": "03:00",
+          "facutLa": "03:04"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0300_1.png",
+          "data": "30-12-2026",
+          "ora": "03:00",
+          "facutLa": "03:04"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0300_1.png",
+          "data": "30-12-2026",
+          "ora": "03:00",
+          "facutLa": "03:04"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0300_1.png",
+          "data": "30-12-2026",
+          "ora": "03:00",
+          "facutLa": "03:05"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0400_1.png",
+          "data": "30-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:04"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0400_1.png",
+          "data": "30-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:04"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0400_1.png",
+          "data": "30-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:04"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0400_1.png",
+          "data": "30-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:04"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0500_1.png",
+          "data": "30-12-2026",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0500_1.png",
+          "data": "30-12-2026",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0500_1.png",
+          "data": "30-12-2026",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0500_1.png",
+          "data": "30-12-2026",
+          "ora": "05:00",
+          "facutLa": "05:04"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0600_1.png",
+          "data": "30-12-2026",
+          "ora": "06:00",
+          "facutLa": "06:04"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0600_1.png",
+          "data": "30-12-2026",
+          "ora": "06:00",
+          "facutLa": "06:04"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0600_1.png",
+          "data": "30-12-2026",
+          "ora": "06:00",
+          "facutLa": "06:04"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0600_1.png",
+          "data": "30-12-2026",
+          "ora": "06:00",
+          "facutLa": "06:04"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_1.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_1.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_1.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_1.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:03",
+          "principala": true
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_2.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:13"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_2.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:13"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_2.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:13"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_2.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:13"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_3.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:23"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_3.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:23"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_3.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:23"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_3.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:23"
+        },
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria_0700_4.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:32"
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede_0700_4.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:32"
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle_0700_4.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:32"
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele_0700_4.png",
+          "data": "30-12-2026",
+          "ora": "07:00",
+          "facutLa": "07:32"
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-29",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "29-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "29-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "29-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "29-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-28",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "28-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "28-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "28-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "28-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-27",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "27-12-2026",
+          "ora": "09:00",
+          "facutLa": "09:27",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "27-12-2026",
+          "ora": "09:00",
+          "facutLa": "09:27",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "27-12-2026",
+          "ora": "09:00",
+          "facutLa": "09:27",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "27-12-2026",
+          "ora": "09:00",
+          "facutLa": "09:27",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-26",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "26-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "26-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "26-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "26-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-25",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "25-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "25-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "25-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "25-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-24",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "24-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "24-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "24-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "24-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-23",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "23-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "23-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "23-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "23-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-22",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "22-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "22-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "22-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "22-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-21",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "21-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "21-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "21-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "21-12-2026",
+          "ora": "04:00",
+          "facutLa": "04:40",
+          "principala": true
+        }
+      ]
+    },
+    {
+      "zi": "2026-12-20",
+      "vechi": true,
+      "poze": [
+        {
+          "statie": "ALEXANDRIA",
+          "fisier": "Alexandria.png",
+          "data": "20-12-2026",
+          "ora": "09:00",
+          "facutLa": "09:10",
+          "principala": true
+        },
+        {
+          "statie": "ROSIORII DE VEDE",
+          "fisier": "Rosiorii-de-Vede.png",
+          "data": "20-12-2026",
+          "ora": "09:00",
+          "facutLa": "09:10",
+          "principala": true
+        },
+        {
+          "statie": "VIDELE",
+          "fisier": "Videle.png",
+          "data": "20-12-2026",
+          "ora": "09:00",
+          "facutLa": "09:10",
+          "principala": true
+        },
+        {
+          "statie": "TURNU MAGURELE",
+          "fisier": "Turnu-Magurele.png",
+          "data": "20-12-2026",
+          "ora": "09:00",
+          "facutLa": "09:10",
+          "principala": true
+        }
+      ]
+    }
+  ]
+}
